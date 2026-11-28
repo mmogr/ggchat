@@ -138,7 +138,7 @@ final class ThinkingRowDoorTests: XCTestCase {
         let readOnce = try XCTUnwrap(other.send("why?"))
         let cut = try XCTUnwrap(other.liveReply)
         await readOnce.value
-        XCTAssertTrue(try Runs.last(other).isBeingWritten, "the drop did not walk away from the run")
+        XCTAssertEqual(cut.content, "", "the dropped reply read its answer text, which settles the row itself")
         XCTAssertEqual(shown(cut.rows), [Self.settled], "a dropped reply's row still counts")
 
         let hub = FakeChatsHub(reply: [[.reasoning("Let me")]])

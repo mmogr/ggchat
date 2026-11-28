@@ -32,8 +32,8 @@ final class ThinkingLineWireTests: XCTestCase {
         events.compactMap { if case .thinking(let line) = $0 { line } else { nil } }
     }
 
-    /// The recording served as it is, as the events of the run `id`.
-    private func serve(_ fixture: String, _ id: String, at host: String) throws {
+    /// The recording served as it is, as the events of any run at `host`.
+    private func serve(_ fixture: String, at host: String) throws {
         var script = RunHub.Script(frames: [], ending: "")
         script.recorded = try Fixtures.data(fixture)
         RunHub.serve(script, at: host)
@@ -45,7 +45,7 @@ final class ThinkingLineWireTests: XCTestCase {
     /// after the whole stream is 3: the line moved none.
     func testTheRecordedAgentRunsLineIsItsOwnEventAndMovesNoCursor() async throws {
         let host = "thinking-agent.runs.test"
-        try serve("gglib-thinking-stream.sse", "r1", at: host)
+        try serve("gglib-thinking-stream.sse", at: host)
         let events = await read(RunHub.provider(at: host).turnEvents(runID: "r1", after: 0))
         XCTAssertEqual(
             events,
@@ -65,7 +65,7 @@ final class ThinkingLineWireTests: XCTestCase {
     /// text, and the cursor at 3.
     func testTheRecordedChatRunsLineIsItsOwnEventAndMovesNoCursor() async throws {
         let host = "thinking-chat.runs.test"
-        try serve("gglib-thinking-stream-chat.sse", "r1", at: host)
+        try serve("gglib-thinking-stream-chat.sse", at: host)
         let events = await read(RunHub.provider(at: host).runEvents(id: "r1", after: 0))
         XCTAssertEqual(
             events,
