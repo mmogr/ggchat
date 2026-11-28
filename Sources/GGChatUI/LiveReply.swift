@@ -24,11 +24,12 @@ public final class LiveReply {
     var work = ToolWork()
     /// A row for each tool the reply called, while it is read here, with
     /// whether it runs, is done or failed, and for one the model is still
-    /// writing until that call's own line (`LiveRows`), in the order they
-    /// came. The reply's view draws these.
+    /// writing until that call's own line, and one for each stretch of its
+    /// thinking (`LiveRows`), in the order they came. The reply's view draws
+    /// these.
     var rows: [LiveRow] { liveRows.rows }
     var liveRows = LiveRows()
-    /// The rows' text, in order.
+    /// The tool rows' text, in order.
     public var tools: [String] { liveRows.lines }
     /// The images the reply's tools made, in order, by reference. Their
     /// bytes are in this device's store by the time one is named here, and

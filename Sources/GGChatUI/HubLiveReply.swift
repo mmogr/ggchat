@@ -38,11 +38,11 @@ public final class HubLiveReply {
     var progress: PromptProgress?
     /// A row for each tool the reply called, with whether it runs, is done
     /// or failed, and for one the model is still writing until that call's
-    /// own line (`LiveRows`), in the order they came. The reply's view
-    /// draws these.
+    /// own line, and one for each stretch of its thinking (`LiveRows`), in
+    /// the order they came. The reply's view draws these.
     var rows: [LiveRow] { liveRows.rows }
     var liveRows = LiveRows()
-    /// The rows' text, in order.
+    /// The tool rows' text, in order.
     public var tools: [String] { liveRows.lines }
     /// The images the reply's tools made, in order, by reference: each is
     /// read from the Mac by id as it is drawn, into memory like the chat's
