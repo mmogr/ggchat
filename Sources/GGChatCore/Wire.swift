@@ -213,10 +213,27 @@ struct ChatCompletionChunk: Decodable {
     struct Delta: Decodable {
         var content: String?
         var reasoningContent: String?
+        /// How many pieces of tool calls the delta's `tool_calls` holds. A
+        /// `tool_calls` that is not a list is none, not a chunk that does
+        /// not read.
+        var toolCallPieces = 0
 
         enum CodingKeys: String, CodingKey {
             case content
             case reasoningContent = "reasoning_content"
+            case toolCalls = "tool_calls"
+        }
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            content = try container.decodeIfPresent(String.self, forKey: .content)
+            reasoningContent = try container.decodeIfPresent(String.self, forKey: .reasoningContent)
+            toolCallPieces = (try? container.decodeIfPresent([Piece].self, forKey: .toolCalls))?.count ?? 0
+        }
+
+        /// One piece of a tool call, of which nothing is read.
+        private struct Piece: Decodable {
+            init(from decoder: any Decoder) throws {}
         }
     }
 }

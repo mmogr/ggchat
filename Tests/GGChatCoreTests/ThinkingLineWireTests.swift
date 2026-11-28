@@ -102,4 +102,63 @@ final class ThinkingLineWireTests: XCTestCase {
         XCTAssertEqual(lines(events), ["B"], "an event that does not read was passed on")
         if case .ended = events.last {} else { XCTFail("the run did not end: \(String(describing: events.last))") }
     }
+
+    /// What one event is, by its case alone.
+    private static func kind(_ event: ChatEvent) -> String {
+        switch event {
+        case .reasoning: "reasoning"
+        case .delta: "delta"
+        case .progress: "progress"
+        case .usage: "usage"
+        case .toolCallPiece: "toolCallPiece"
+        default: "\(event)"
+        }
+    }
+
+    /// A plain chat run's chunks, for what ends a stretch of thinking: a
+    /// chunk whose delta has a piece of a tool call in `tool_calls` says
+    /// that one came, and nothing of the call is read. A role chunk, a
+    /// progress chunk with `choices` or without, a `content` that is empty
+    /// or null, a usage chunk and an empty `tool_calls` say nothing that
+    /// would. No recording here has a tool call's chunk or a role chunk, so
+    /// those shapes are gglib's own frames, `llama_frame_at` in
+    /// `gglib-proxy/src/llama_frame_fixtures.rs` at 24baf057; the rest are
+    /// from `gglib-stream-reasoning.sse` and `gglib-thinking-stream-chat.sse`.
+    func testAChunkWithAPieceOfAToolCallSaysOneCameAndNothingElseDoes() async throws {
+        let host = "thinking-chunks.runs.test"
+        func chunk(_ delta: String) -> String {
+            #"{"choices":[{"delta":\#(delta),"finish_reason":null,"index":0}],"created":1,"id":"chatcmpl-1","#
+                + #""model":"m","object":"chat.completion.chunk"}"#
+        }
+        let progress = #""prompt_progress":{"cache":42,"processed":53,"time_ms":459,"total":57}"#
+        let frames = [
+            chunk(#"{"reasoning_content":"Let me check the cache key first."}"#),
+            chunk(#"{"role":"assistant"}"#),
+            #"{"created":1,"id":"chatcmpl-1","model":"m","object":"chat.completion.chunk",\#(progress)}"#,
+            #"{"choices":[{"delta":{"role":"assistant","content":null},"finish_reason":null,"index":0}],"#
+                + #""created":1,"id":"chatcmpl-1","model":"m","object":"chat.completion.chunk",\#(progress)}"#,
+            chunk(#"{"content":""}"#),
+            chunk(#"{"content":null}"#),
+            #"{"choices":[],"created":1,"id":"chatcmpl-1","model":"m","object":"chat.completion.chunk","#
+                + #""usage":{"completion_tokens":28,"prompt_tokens":57,"total_tokens":85}}"#,
+            chunk(
+                #"{"tool_calls":[{"index":0,"id":"call_1","type":"function","#
+                    + #""function":{"name":"builtin_read_file","arguments":""}}]}"#),
+            chunk(#"{"tool_calls":[{"index":0,"function":{"arguments":"{\"path\""}}]}"#),
+            chunk(#"{"tool_calls":[]}"#),
+        ]
+        RunHub.serve(RunHub.Script(frames: frames, ending: RunHub.report("r3", "completed", lastSeq: 10)), at: host)
+        let events = await read(RunHub.provider(at: host).runEvents(id: "r3", after: 0))
+        XCTAssertEqual(seqs(events), Array(1...10), "a chunk was not read")
+        let read = events.compactMap { event -> [String]? in
+            guard case .frame(_, let chat) = event else { return nil }
+            return chat.map(Self.kind)
+        }
+        XCTAssertEqual(
+            read,
+            [
+                ["reasoning"], [], ["progress"], ["progress"], [], [], ["usage"], ["toolCallPiece"],
+                ["toolCallPiece"], [],
+            ])
+    }
 }

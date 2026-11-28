@@ -137,7 +137,8 @@ public final class HubLiveReply {
         case .usage(let counted, let reason):
             usage = counted
             finishReason = reason
-        case .progress, .error, .finished, .tool, .toolCalled, .toolEnded, .toolAnswered, .toolProgress, .waiting:
+        case .progress, .error, .finished, .tool, .toolCallPiece, .toolCalled, .toolEnded, .toolAnswered,
+            .toolProgress, .waiting:
             break
         }
     }
