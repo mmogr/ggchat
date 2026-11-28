@@ -299,7 +299,7 @@ Sources/GGChatLocal/  the only target that imports gglib's binding; no UI framew
 Sources/GGLib/        gglib's generated Swift, vendored from the release as it stands
 Sources/GGChatUI/     SwiftUI; the app model, views, and SwiftData persistence
 App/                  the xcodegen spec, the generated project, and a @main struct with assets
-Tests/GGChatCoreTests XCTest; fixtures are real captures from gglib, but for the one named contract-*
+Tests/GGChatCoreTests XCTest; fixtures come from gglib, but for modelpipe's error codes
 Tests/GGChatPipeTests that the binding is linked and its statuses cross unchanged
 Tests/GGChatLocalTests gglib's framework linked, its library and its engine over fakes, and a reply it recorded
 Tests/GGChatUITests   the app model, streaming, the pipe, and the SwiftData store

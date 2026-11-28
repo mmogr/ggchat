@@ -1098,8 +1098,11 @@ markers=$({ cat "$ROOT/README.md" "$ROOT/docs/what-is-true-today.md" "$ROOT/docs
 # end, fails nothing else: the reply still arrives and the Thinking
 # disclosure still holds the whole of the thinking. These twenty-eight, the
 # decoder's four among them, are the whole of that guard, on both doors.
+#
+# 2026-11-29: the marker floor 1067 -> 1095 for the thinking row's claim,
+# whose twenty-eight markers name the whole of its guard.
 floor "package test cases" "$(test_cases "$ROOT/Tests")" 1193
 floor "XCUITest cases" "$(test_cases "$ROOT/App/ggchatUITests")" 46
-floor "README test markers" "${markers:-0}" 1067
+floor "README test markers" "${markers:-0}" 1095
 
 exit $status
