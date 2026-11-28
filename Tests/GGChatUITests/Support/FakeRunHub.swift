@@ -55,6 +55,10 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         /// The look at a picture a read sends after the frame numbered so,
         /// once the frame itself has been passed on.
         var previews: [UInt32: PreviewFrame] = [:]
+        /// gglib's line of what the model is thinking that a read sends
+        /// after the frame numbered so, once the frame itself has been
+        /// passed on.
+        var lines: [UInt32: String] = [:]
         /// How each read was asked to read its frames, in order.
         var readFrames: [RunFrames] = []
         /// Answers a run that draws as a gglib from before `frames` would:
@@ -146,6 +150,7 @@ final class FakeRunHub: RunProvider, DrawingProvider {
                 guard seq <= limit, state.ignoresAfter || seq > after else { continue }
                 events.append(.frame(seq: seq, events: frame))
                 if let preview = state.previews[seq] { events.append(.preview(preview)) }
+                if let line = state.lines[seq] { events.append(.thinking(line)) }
             }
             if state.dropAt != nil {
                 state.dropAt = nil

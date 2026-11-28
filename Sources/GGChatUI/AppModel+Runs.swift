@@ -58,8 +58,9 @@ extension AppModel {
     /// did, or walks away from the run when the reading stopped first. A
     /// frame that names images a tool made is applied once their bytes are
     /// kept (`keepImages`); one whose bytes were lost on the way is not, so
-    /// the next reading meets it again. A look at a picture being drawn is
-    /// shown and moves no cursor.
+    /// the next reading meets it again. A look at a picture being drawn, and
+    /// gglib's line of what the model is thinking, are shown and move no
+    /// cursor.
     func readRun(on hub: any RunProvider, live: LiveReply) async {
         guard let id = live.runID else { return }
         var end: RunEvent?
@@ -67,6 +68,10 @@ extension AppModel {
         for await event in hub.runEvents(id: id, after: live.cursor, frames: live.frames) {
             if case .preview(let frame) = event {
                 live.work.show(frame)
+                continue
+            }
+            if case .thinking(let line) = event {
+                live.liveRows.say(line)
                 continue
             }
             guard case .frame(let seq, let events) = event else {

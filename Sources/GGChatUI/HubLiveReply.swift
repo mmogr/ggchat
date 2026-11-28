@@ -125,10 +125,11 @@ public final class HubLiveReply {
     /// they made are drawn, with how far a tool at work has got and what the
     /// reply waits for (`ToolWork`), and what a finished call counted is
     /// kept, the last one over any before it; the run's last report says how
-    /// it ended.
-    func apply(_ event: ChatEvent) {
+    /// it ended. `time` is when it was read, which a stretch of thinking is
+    /// timed by (`LiveRows`).
+    func apply(_ event: ChatEvent, at time: Date) {
         work.apply(event)
-        liveRows.take(event)
+        liveRows.take(event, at: time)
         progress = event.promptProgress
         switch event {
         case .delta(let text): content += text

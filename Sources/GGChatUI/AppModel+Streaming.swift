@@ -172,10 +172,12 @@ extension AppModel {
     /// keeps; one that draws also says how far
     /// its picture has got (`ToolWork`) and names the images it made, whose
     /// bytes `keepImages` has stored by the time they are named here, and
-    /// which call made them, which is kept on that call's exchange.
+    /// which call made them, which is kept on that call's exchange. Its
+    /// thinking is a row as well, timed by the model's clock (`LiveRows`),
+    /// on every route.
     func apply(_ event: ChatEvent, to live: LiveReply) {
         live.work.apply(event)
-        live.liveRows.take(event)
+        live.liveRows.take(event, at: now())
         live.progress = event.promptProgress
         switch event {
         case .delta(let text): live.content += text

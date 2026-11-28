@@ -1091,7 +1091,14 @@ markers=$({ cat "$ROOT/README.md" "$ROOT/docs/what-is-true-today.md" "$ROOT/docs
 #
 # 2026-11-28: the marker floor 1057 -> 1067 for the live tool rows' claim,
 # whose ten markers name the whole of its guard.
-floor "package test cases" "$(test_cases "$ROOT/Tests")" 1165
+#
+# 2026-11-29: 1165 -> 1193 for the live thinking row. A line that stops
+# being read, is applied as a frame, moves the cursor, is not dropped on the
+# frame that ends its stretch on either kind of run, or outlives the reply's
+# end, fails nothing else: the reply still arrives and the Thinking
+# disclosure still holds the whole of the thinking. These twenty-eight, the
+# decoder's four among them, are the whole of that guard, on both doors.
+floor "package test cases" "$(test_cases "$ROOT/Tests")" 1193
 floor "XCUITest cases" "$(test_cases "$ROOT/App/ggchatUITests")" 46
 floor "README test markers" "${markers:-0}" 1067
 

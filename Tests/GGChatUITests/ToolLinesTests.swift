@@ -51,7 +51,7 @@ final class ToolLinesTests: XCTestCase {
         let turn = HubLiveReply(providerID: UUID(), chatID: 12, runID: "r", question: nil)
         for (event, shown) in zip(Self.events, Self.shown) {
             model.apply(event, to: kept)
-            turn.apply(event)
+            turn.apply(event, at: .distantPast)
             XCTAssertEqual(kept.tools, shown, "a reply kept here, after \(event)")
             XCTAssertEqual(turn.tools, shown, "a turn on the Mac's chat, after \(event)")
         }

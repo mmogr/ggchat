@@ -53,7 +53,7 @@ final class LiveReplyMarkdownTests: XCTestCase {
         var most = 0
         var total = 0
         for token in tokens {
-            hub.apply(.delta(token))
+            hub.apply(.delta(token), at: .distantPast)
             let (blocks, bytes) = measured { hub.blocks }
             most = max(most, bytes)
             total += bytes
