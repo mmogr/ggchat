@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # The vendored Swift in Sources/GGLib is the pinned gglib release's, byte for
-# byte, and the two frameworks Package.swift pins are that release's too.
+# byte, the two frameworks Package.swift pins are that release's too, and so
+# is every copy of gglib's files in Tests/GGChatCoreTests/Fixtures, or it is
+# gglib's file at the commit its note names.
 #
 # Reads the version and the two checksums from the lines
 # scripts/pin_gglib.sh rewrites, downloads that release's SHA256SUMS and its
@@ -12,9 +14,18 @@
 # and the frameworks it is checked against at run time cannot come from two
 # releases, and no hand edit of the vendored Swift survives.
 #
+# Then scripts/gglib_files.txt is read, as scripts/lib/gglib_files.sh reads
+# it: a line it cannot read fails, and so does a gglib-* fixture it does not
+# list and a file it lists that is not there. Each copy it lists is
+# downloaded, at the pinned release's tag or, for one ahead of the pin, at
+# the gglib commit its note names, and must be that file byte for byte; one
+# that differs is named with the command that takes it again. A download that
+# fails is a failure, never a pass.
+#
 # A checksum of zeros is refused: it pins nothing, and a tree carrying one
 # cannot be built without GGLIB_FFI_LOCAL_XCFRAMEWORK. Needs the network;
-# runs on Linux and macOS.
+# runs on Linux and macOS. scripts/check_gglib_copies.sh runs it against a
+# made-up gglib instead, which needs neither.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -52,7 +63,9 @@ fi
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-RELEASE="https://github.com/mmogr/gglib/releases/download/v$VERSION"
+# shellcheck source=lib/gglib_files.sh
+. "$ROOT/scripts/lib/gglib_files.sh"
+RELEASE="$GGLIB_RELEASES_URL/v$VERSION"
 SWIFT_ZIP="GglibFFI-swift-$VERSION.zip"
 for asset in SHA256SUMS "$SWIFT_ZIP"; do
     curl -fsSL --retry 3 -o "$WORK/$asset" "$RELEASE/$asset" || fail "could not download $asset from $RELEASE"
@@ -84,4 +97,9 @@ if ! difference=$(diff -r "$WORK/swift" "$VENDORED" 2>&1); then
     exit 1
 fi
 
-echo "gglib take: ok, Sources/GGLib is $SWIFT_ZIP, and Package.swift pins that release's frameworks"
+gglib_files_read
+mkdir "$WORK/copies"
+gglib_files_check "$VERSION" "$WORK/copies"
+
+echo "gglib take: ok, Sources/GGLib is $SWIFT_ZIP, Package.swift pins that release's frameworks," \
+    "and each of the ${#COPY_NAMES[@]} copies of gglib's files is gglib's"

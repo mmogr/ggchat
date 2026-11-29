@@ -97,9 +97,11 @@ jobs:
         run: scripts/check_test_counts.sh
       - name: make phone picks one iPhone or refuses
         run: scripts/check_phone_device.sh
+      - name: A take of gglib takes its copies, and the check holds them, against a made-up gglib
+        run: scripts/check_gglib_copies.sh
       # Last, because it needs the network and refuses a tree that pins no
       # release, which every check above can still be read on.
-      - name: The vendored gglib binding is the pinned release's
+      - name: The vendored gglib binding and the copies of gglib's files are the pinned release's
         run: scripts/check_gglib_take.sh
 
   build:
