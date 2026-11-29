@@ -840,6 +840,129 @@ Each claim names the test, or the gate, that keeps it true.
   <!-- test: LiveRowViewTests.testAThinkingRowIsOneLineOfItsMarkItsWordsAndItsTime -->
   <!-- test: LiveRowViewTests.testVoiceOverHearsAThinkingRowInWordsAndNeverItsCount -->
   <!-- gate: scripts/check_time_is_an_argument.sh -->
+- While a reply is written, here or on one of the Mac's chats, the running
+  thinking row offers "Wrap up thinking", gglib's words for its window's
+  button, after its time, when the reply's run can be wrapped up. It
+  follows the stream alone: offered from the first thinking text that has
+  text, withdrawn by answer text that has text, a call being written or
+  started, a chunk's piece of a tool call and the reply's end, however it
+  ended, and back on the next stretch's row when the model thinks again,
+  the settled row having none. gglib's line, its mark, the prompt's
+  progress, a role chunk and a usage frame change nothing of it, and nor
+  does a press or its answer. One of the Mac's chats whose reading has
+  dropped keeps its thinking row running, and the button with it. A press
+  is `POST /v1/gglib/runs/{id}/wrap-up` with no body, under the provider's
+  key, the sibling of cancel and the same route for a chat kept here,
+  plain or with the Mac's tools, and a turn on one of the Mac's chats;
+  llama-server's own control route is called from nowhere. It is sent in
+  a task of its own, so putting the reading down does not call it off,
+  and it puts nothing down; it is sent only while the hub can be reached.
+  Its answer, gglib's run's info whether or not it sent the press on,
+  changes nothing on screen, two presses in a stretch are two, and one
+  refused or lost shows nothing, is logged by its code alone with nothing
+  the run named, and the reply goes on being read. Stop still cancels the
+  run and sends no press. The button sits beside the row, not in it, so
+  VoiceOver reaches it as an element of its own while the row is heard as
+  before and its count never; it is one line of the caption font that
+  keeps its width while the row's text gives way, with a touch area 44
+  points high that takes up no room.
+  <!-- test: WrapUpWireTests.testAPressOnARunPostsToItsWrapUpRouteWithNoBodyAndSendsNoCancel -->
+  <!-- test: WrapUpWireTests.testAPressOnATurnOfAMacsChatIsTheSameRoute -->
+  <!-- test: WrapUpWireTests.testStopStillPostsToCancelAndNeverToWrapUp -->
+  <!-- test: WrapUpWireTests.testARefusedOrUnreachablePressIsTheRunRoutesError -->
+  <!-- test: WrapUpWireTests.testAPressesRunIDNeverReachesALogLine -->
+  <!-- test: WrapUpWireTests.testNoSourceNamesTheControlRouteOrAFeatureWordForThePress -->
+  <!-- test: WrapUpPressTests.testAPressOnAPlainRunKeptHereIsItsWrapUpAndNoCancel -->
+  <!-- test: WrapUpPressTests.testAPressOnARunWithTheMacsToolsIsTheSameRoute -->
+  <!-- test: WrapUpPressTests.testAPressOnAMacsTurnIsTheSameRouteAndNoCancel -->
+  <!-- test: WrapUpPressTests.testStopStillCancelsAndSendsNoPress -->
+  <!-- test: WrapUpPressTests.testTheAnswerToAPressChangesNothingOnScreen -->
+  <!-- test: WrapUpPressTests.testAFailedPressShowsNothingIsLoggedByItsCodeAndTheReplyGoesOn -->
+  <!-- test: WrapUpPressTests.testAMacsFailedPressShowsNothingAndIsLoggedByItsCode -->
+  <!-- test: WrapUpPressTests.testPuttingTheReadingDownDoesNotCallAPressOff -->
+  <!-- test: WrapUpOfferTests.testOfferedFromTheFirstThinkingTextWithText -->
+  <!-- test: WrapUpOfferTests.testWithdrawnByAnswerTextWithTextAlone -->
+  <!-- test: WrapUpOfferTests.testWithdrawnByACallBeingWrittenAndByACall -->
+  <!-- test: WrapUpOfferTests.testWithdrawnByAChunksPieceOfACall -->
+  <!-- test: WrapUpOfferTests.testBackOnTheNextStretchAndNotOnTheSettledOne -->
+  <!-- test: WrapUpOfferTests.testGglibsLineNeitherOffersNorWithdrawsIt -->
+  <!-- test: WrapUpOfferTests.testProgressARoleChunkAndAUsageFrameChangeNothing -->
+  <!-- test: WrapUpOfferTests.testTheMarkWithdrawsNothing -->
+  <!-- test: WrapUpOfferTests.testBothRecordedStreamsOfferItFromOneToTheAnswer -->
+  <!-- test: WrapUpEndsTests.testAKeptReplysEndWithdrawsItHoweverItEnded -->
+  <!-- test: WrapUpEndsTests.testAMacsReplysEndWithdrawsItHoweverItEnded -->
+  <!-- test: WrapUpEndsTests.testAMacsReplyWhoseReadingDroppedKeepsThePressWithItsRow -->
+  <!-- test: WrapUpButtonTests.testTheLabelIsGglibsWordsExactly -->
+  <!-- test: WrapUpButtonTests.testTheButtonIsBesideTheRowAndAnElementOfItsOwn -->
+  <!-- test: WrapUpButtonTests.testTheButtonIsOneLineAndItsTouchAreaTakesUpNoRoom -->
+  <!-- test: WrapUpButtonTests.testEachDoorHandsItsRowsThePressOnlyWhileItIsOffered -->
+- "Wrap up thinking" is offered only where it can work: a run whose info
+  says `"can_wrap_up": true`, which gglib writes only when true and fixes
+  when the run is made. Absent, null and false read false, and false is
+  never written. The answer to the run's `PUT`, or to the turn's, decides,
+  and it is kept where the run's id is kept, never asked for again: on the
+  reply's message for a chat kept here, in an optional column beside the
+  run's frames, through a read-on and a relaunch, and on the held run for
+  one of the Mac's chats. It goes with the run's id once the run ends, a
+  branch copies none, and a message or a held run kept by a build from
+  before reads false. A Mac on a gglib from before the press, which leaves
+  the key out, offers no button, nor do a reply from this iPhone's engine,
+  one read from the chat route, from a server that is not gglib or a gglib
+  that does not serve runs, and a reply whose reading was put down. No
+  feature word of a gglib's is read for it.
+  <!-- test: RunsWireTests.testInProgressRunCarriesModelDeviceAndSeq -->
+  <!-- test: RunsWireTests.testOnlyTheRunMarkedSoCanBeWrappedUpAndAnAbsentKeyReadsFalse -->
+  <!-- test: RunsWireTests.testCanWrapUpIsWrittenOnlyWhenTrueAndFalseOrNullReadsFalse -->
+  <!-- test: WrapUpKeptTests.testAKeptRunsAnswerOutlivesAReadOnWithoutAskingAgainAndGoesWithTheRun -->
+  <!-- test: WrapUpKeptTests.testTheStoreKeepsItBesideTheRunAndDropsItWithTheRun -->
+  <!-- test: WrapUpKeptTests.testAMessageStoredBeforeThePressReadsFalse -->
+  <!-- test: WrapUpKeptTests.testAMacsTurnKeepsItOnTheHeldRunAndALaunchGivesItBack -->
+  <!-- test: WrapUpKeptTests.testAHeldRunKeptBeforeThePressReadsFalseAndIsStillHeld -->
+  <!-- test: ConversationBranchesTests.testABranchCopiesTheSettingsAndNoRun -->
+  <!-- test: WrapUpEndsTests.testARunWhoseInfoLeavesTheKeyOutNeverOffersIt -->
+  <!-- test: WrapUpEndsTests.testAReplyWhoseReadingWasPutDownOffersNothing -->
+  <!-- test: WrapUpOfferTests.testARunThatCannotBeWrappedUpNeverOffersIt -->
+  <!-- test: WrapUpNotOfferedTests.testAReplyFromTheChatRouteNeverOffersIt -->
+  <!-- test: WrapUpNotOfferedTests.testThisIPhonesEngineAndAGglibWithoutRunsAreNeverARunsHub -->
+  <!-- test: WrapUpNotOfferedTests.testAGglibsFeatureWordForThePressIsNotRead -->
+- gglib's mark that it took a press, `{"type":"thinking_wrapped_up"}`, is an
+  event of its own on both kinds of run, numbered like any other: among an
+  agent run's frames one more type, and among a plain chat run's chunks
+  read ahead of the chunk reader, which would take it for a chunk with
+  nothing in it. The cursor moves with it, so a reading that drops right
+  after it reads on past it and never reads it twice. It settles no
+  thinking row. The chat route never yields it, and an agent event of a
+  type this build does not know still reads as nothing.
+  <!-- test: WrapUpMarkWireTests.testTheRecordedAgentRunReadsTheMarkAsAnEventOfItsOwn -->
+  <!-- test: WrapUpMarkWireTests.testTheRecordedChatRunReadsTheMarkAheadOfTheChunkReader -->
+  <!-- test: WrapUpMarkWireTests.testTheCursorMovesWithTheMarkAndAReadOnDoesNotReadItTwice -->
+  <!-- test: WrapUpMarkWireTests.testTheChatRouteNeverYieldsTheMark -->
+  <!-- test: WrapUpMarkWireTests.testAnAgentEventOfATypeThisBuildDoesNotKnowStillReadsAsNothing -->
+  <!-- test: WrapUpRowTests.testTheMarkSettlesNoRow -->
+- A reply whose thinking was wrapped up says so. A chat kept here marks
+  the reply's message when its run's stream held the mark, in an optional
+  column that SwiftData's lightweight migration adds, so a message stored
+  before reads unmarked. The mark outlives a relaunch, a read-on and a
+  Continue, where a later reading that meets no mark leaves it and one that
+  meets it marks the message, and a branch copies it; it is never sent to
+  any server. The reply's reasoning row says "Thinking wrapped up", gglib's
+  words, after its own, live from the moment the mark is read and when the
+  conversation is read again, and VoiceOver hears it after the row's own
+  words; a reply with no reasoning says it on a line of its own. While one
+  of the Mac's replies is live the mark comes from its stream, on its
+  reasoning row, and nothing of it is written here.
+  <!-- test: WrapUpMarkTests.testAReplyIsMarkedWhenItsStreamHeldTheMarkAndOnlyThen -->
+  <!-- test: WrapUpMarkTests.testTheStoreKeepsTheMarkWhetherTheRowIsNewOrThere -->
+  <!-- test: WrapUpMarkTests.testAMessageStoredBeforeTheMarkReadsUnmarked -->
+  <!-- test: WrapUpMarkTests.testAReadOnKeepsAMarkAndMarksAReplyThatMeetsItLater -->
+  <!-- test: WrapUpMarkTests.testAContinueKeepsTheMark -->
+  <!-- test: WrapUpMarkTests.testABranchCopiesTheMark -->
+  <!-- test: WrapUpMarkTests.testTheMarkIsNeverSent -->
+  <!-- test: WrapUpMarkViewTests.testAMarkedReplysReasoningRowSaysSoWhenReadAgain -->
+  <!-- test: WrapUpMarkViewTests.testVoiceOverHearsTheMarkOnTheRow -->
+  <!-- test: WrapUpMarkViewTests.testAMarkedReplyWithNoReasoningSaysSoOnALineOfItsOwn -->
+  <!-- test: WrapUpMarkViewTests.testTheLiveReasoningRowSaysSoFromTheMark -->
+  <!-- test: WrapUpMarkViewTests.testAMacsLiveMarkIsShownAndNothingOfItIsStored -->
 - Draw can be pressed for a second message in the same chat. A press that
   changes nothing of a draft but the switch is a change to it, which is
   what SwiftUI asks of a composer's draft before it draws the composer
@@ -1977,9 +2100,9 @@ Each claim names the test, or the gate, that keeps it true.
   leaving a chat whose reply is being read, and the background, walk away and
   cancel nothing; opening it again, coming back and the pipe coming up read on
   from the last event, none applied twice, paced as this phone's own replies
-  are. Only the run's id and
-  its chat are kept, on the provider's row: a launch reads the run from its
-  start, and a run the Mac no longer has, a list that no longer names it, or
+  are. Only the run's id, its
+  chat and whether its thinking can be wrapped up are kept, on the
+  provider's row: a launch reads the run from its start, and a run the Mac no longer has, a list that no longer names it, or
   removing the provider forgets it. The chat says "Writing" in the list while
   this phone holds its reply.
   <!-- test: HubChatsWireTests.testATurnIsTheRecordedBodyWithOnlyItsTwoKeys -->

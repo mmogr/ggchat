@@ -1109,8 +1109,18 @@ markers=$({ cat "$ROOT/README.md" "$ROOT/docs/what-is-true-today.md" "$ROOT/docs
 # 2026-11-29: 1194 -> 1195 and 1096 -> 1097 for a stretch under a second. A
 # settled row that said "Thought 0s" again would fail nothing else, so the
 # one test that holds it to no time is the whole of its guard.
-floor "package test cases" "$(test_cases "$ROOT/Tests")" 1195
+#
+# 2026-11-29: 1195 -> 1256 and 1097 -> 1163 for "Wrap up thinking" on a
+# chat kept here and the press on both doors. A press rerouted to cancel, a
+# Stop rerouted to the press, a can_wrap_up read wrongly or lost on a
+# read-on, a mark dropped among a chat run's chunks or one that settles the
+# row, a button that stays after answer text or never comes back, and a
+# mark lost by the store or a read-on fail nothing else: the reply still
+# arrives and Stop still stops it. These sixty-one, the branch test that
+# holds that a copy cannot wrap up a run, and the sixty-three markers that
+# name them, are the whole of that guard.
+floor "package test cases" "$(test_cases "$ROOT/Tests")" 1256
 floor "XCUITest cases" "$(test_cases "$ROOT/App/ggchatUITests")" 46
-floor "README test markers" "${markers:-0}" 1097
+floor "README test markers" "${markers:-0}" 1163
 
 exit $status

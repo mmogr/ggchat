@@ -333,7 +333,8 @@ against the mock.
 - [ADR 0007](adr/0007-a-hubs-chats-are-read-live-and-never-stored.md): a
   paired Mac's chats are read live and never stored; only the titles its list
   last showed, and when, are kept. Amended: a Mac's chat is carried on from
-  here and the Mac writes the reply; only the run's id and chat are kept.
+  here and the Mac writes the reply; only the run's id and chat are kept,
+  and whether its thinking can be wrapped up.
 - [ADR 0008](adr/0008-the-ring-shows-gglibs-reading-never-an-estimate.md):
   the context ring draws the reading gglib reported, and is hidden rather
   than estimated when gglib reported no context size.
