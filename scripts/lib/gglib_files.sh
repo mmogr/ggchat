@@ -15,7 +15,7 @@
 # $GGLIB_API_URL, with GH_TOKEN or GITHUB_TOKEN when either is set. A
 # release's archives are under $GGLIB_RELEASES_URL/v<version>. Each is
 # GitHub's own address unless it is set; check_gglib_copies.sh points all
-# three at files.
+# three at files, and the first, for its 404s, at a server on 127.0.0.1.
 #
 # Every function here stops the script with `fail` rather than returning a
 # status, so each is called alone, never inside `if`, `||` or `$(…)`, where a

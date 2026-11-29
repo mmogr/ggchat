@@ -8,11 +8,14 @@
 # pointed at through GGLIB_RAW_URL, GGLIB_API_URL and GGLIB_RELEASES_URL: a
 # file at two releases, v1.0.0 and v1.1.0, and at two commits, one the newer
 # release contains and one it does not, what GitHub's compare API answers for
-# each, and each release's SHA256SUMS and three archives. The tree the
+# each, and each release's SHA256SUMS and three archives. For the cases that
+# need a 404, which a file:// address cannot answer, its files are also
+# served over HTTP on 127.0.0.1, at a port the system picks. A made-up gglib
+# checkout with a build of its own is there for --local. The tree the
 # scripts run in is a copy of scripts/ beside a Package.swift that pins
 # v1.0.0, its Sources/GGLib, a fixtures folder and the list. A take that
 # is refused must leave that tree as it was, file for file. Nothing is left
-# behind: the folder is removed on the way out.
+# behind: the server is stopped and the folder removed on the way out.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -28,7 +31,8 @@ sha256() {
 }
 
 T=$(mktemp -d)
-trap 'rm -rf "$T"' EXIT
+SERVER=
+trap '[ -z "$SERVER" ] || kill "$SERVER" 2>/dev/null; rm -rf "$T"' EXIT
 GGLIB="$T/gglib"
 IN=1111111111111111111111111111111111111111
 OUT=2222222222222222222222222222222222222222
@@ -165,7 +169,7 @@ run() {
     [ -z "$TOKEN" ] || token=("GH_TOKEN=$TOKEN")
     [ -z "$TERMINAL" ] || terminal=(on_terminal)
     ${terminal[@]+"${terminal[@]}"} env -u GH_TOKEN -u GITHUB_TOKEN ${token[@]+"${token[@]}"} \
-        PATH="$T/shim:$PATH" MV_FAILS="$MV_FAILS" \
+        PATH="$T/shim:$PATH" MV_FAILS="$MV_FAILS" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
         GGLIB_RAW_URL="${RAW:-file://$GGLIB/raw}" \
         GGLIB_API_URL="file://$GGLIB/api" \
         GGLIB_RELEASES_URL="file://$GGLIB/releases" \
@@ -393,6 +397,46 @@ refuses C5 "$T/tree" check_gglib_take.sh "could not download"
 fresh
 rm "$GGLIB/raw/$OUT/contracts/out.json"
 refuses "C5 (one file)" "$T/tree" check_gglib_take.sh "gglib-out.json"
+
+# T4 and C5 over HTTP, as raw.githubusercontent.com answers: a file gglib
+# does not have is a 404 with a body, which is never taken for the file. A
+# file:// address cannot say 404, so gglib's files are served here, from a
+# port the system picks on 127.0.0.1.
+python3 -I - "$GGLIB/raw" "$T/port" <<'PY' &
+import functools, http.server, os, sys
+root, port = sys.argv[1:]
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=root))
+with open(port + ".part", "w") as out:
+    out.write(str(server.server_address[1]))
+os.rename(port + ".part", port)
+server.serve_forever()
+PY
+SERVER=$!
+for _ in $(seq 100); do
+    [ -f "$T/port" ] && break
+    sleep 0.1
+done
+if ! [ -f "$T/port" ]; then
+    fail "HTTP: the made-up gglib's files could not be served on 127.0.0.1"
+else
+    fresh
+    RAW="http://127.0.0.1:$(cat "$T/port")"
+    rm "$GGLIB/raw/v1.1.0/contracts/pinned.json"
+    refuses "T4 (HTTP)" "$T/tree" pin_gglib.sh "gglib-pinned.json: gglib has no contracts/pinned.json at v1.1.0" 1.1.0
+    fresh
+    RAW="http://127.0.0.1:$(cat "$T/port")"
+    rm "$GGLIB/raw/v1.0.0/contracts/pinned.json"
+    refuses "C5 (HTTP)" "$T/tree" check_gglib_take.sh "gglib-pinned.json: gglib has no contracts/pinned.json at v1.0.0"
+    fresh
+    RAW="http://127.0.0.1:$(cat "$T/port")"
+    run "$T/tree" check_gglib_take.sh || fail "C1 (HTTP): the check refused a tree whose copies are gglib's: $(cat "$T/err")"
+fi
+kill "$SERVER" 2>/dev/null || true
+wait "$SERVER" 2>/dev/null || true
+SERVER=
 
 # C6: the Swift is still held to the release.
 fresh
