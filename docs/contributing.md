@@ -92,22 +92,58 @@ scripts/pin_gglib.sh 0.28.0-rc.2
 
 which downloads its `SHA256SUMS` and its three archives, checks each archive
 against its line, and only then rewrites the three lines and replaces
-`Sources/GGLib` with the release's swift archive, `binding.json` included;
-the two are committed together. `scripts/check_gglib_take.sh`, the last of
-`make enforce` and of CI's enforcement job, downloads the pinned release's
-swift archive and fails unless `Sources/GGLib` is that archive byte for byte
-and the pinned checksums are the release's own. It refuses checksums of
-zeros, which pin nothing.
+`Sources/GGLib` with the release's swift archive, `binding.json` included.
+
+The tests replay files gglib records, `contracts/runs/recorded.json` and
+the like, and the `gglib-*` files in `Tests/GGChatCoreTests/Fixtures` are
+copies of them, byte for byte. `scripts/gglib_files.txt` names every
+`gglib-*` file there, one a line: a copy, with its path in gglib; a copy
+ahead of the pin, with its path and the gglib commit it was taken at; or a
+file recorded here, with what recorded it. Its header gives the three forms.
+A release takes the copies with it: the same `pin_gglib.sh` downloads each
+one at the release's tag, before anything changes, and puts it in with the
+Swift, ahead of `Package.swift`. It says which copies moved, and which it
+kept ahead.
+
+A change here that needs a gglib file no release has yet takes it from a
+commit on gglib's `main`, ahead of the pin: copy the file at that commit,
+
+```sh
+curl -fsSL -o Tests/GGChatCoreTests/Fixtures/gglib-runs-recorded.json \
+  https://raw.githubusercontent.com/mmogr/gglib/<commit>/contracts/runs/recorded.json
+```
+
+and name the commit, all 40 characters, at the end of the copy's line, after
+`at`. A take never moves that copy backwards: it is kept, with its note,
+until a release is taken that contains the commit, as GitHub's compare API
+says, and then it is that release's file and the note is gone. A
+copy cannot be kept behind the pin; one that no longer fits the tests is
+answered on the take's branch. Everything a take moves is committed
+together.
+
+`scripts/check_gglib_take.sh`, the last of `make enforce` and of CI's
+enforcement job, downloads the pinned release's swift archive and fails
+unless `Sources/GGLib` is that archive byte for byte and the pinned
+checksums are the release's own. It refuses checksums of zeros, which pin
+nothing. It then fails unless the list names every `gglib-*` fixture, every
+file it names is there, and each copy is byte for byte gglib's file at the
+pinned tag, or at the commit its line names; it names each one that is not,
+with the command that takes it again, and a download that fails is a
+failure. `scripts/check_gglib_copies.sh`, in `make enforce` and CI before
+it, runs the take and the check against a made-up gglib in a temporary
+folder, with no network.
 
 Every Monday, Actions → Update gglib runs `scripts/pin_gglib.sh` for the
 newest stable gglib release, if it is newer than the pin, and opens a PR on
 `chore(deps)/gglib-<version>` naming the gglib and llama.cpp it moves from
-and to. A release candidate is taken only by naming it:
+and to, and which copies moved and which were kept ahead. A release
+candidate is taken only by naming it:
 `gh workflow run update-gglib.yml -R mmogr/ggchat -f version=0.31.0-rc.4`,
 and without `-f` it takes the newest stable release now. It opens one PR per
 release: once that branch exists it is not opened again. A release that adds
 a case or a field to gglib's binding fails that PR's build in
-`Sources/GGChatLocal`, and is answered on its branch.
+`Sources/GGChatLocal`, and a copy gglib changed fails the tests that replay
+it; either is answered on its branch.
 
 To build against a gglib of your own, build its frameworks in that checkout
 with its own make targets, `phone-llama` and then `ffi-xcframework`, take
