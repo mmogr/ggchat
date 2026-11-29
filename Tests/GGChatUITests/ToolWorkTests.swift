@@ -65,14 +65,32 @@ final class ToolWorkTests: XCTestCase {
         XCTAssertEqual(line(RunWait(reason: .modelLoad, elapsedMS: 1_234_000)), "Loading the model\u{2026} 1234 s")
     }
 
+    /// The `image_render` wait as gglib recorded it until gglib #1865, which
+    /// took it out of `contracts/runs/recorded.json` and recorded
+    /// `agent_slot` in its place: the value of its key in the core tests'
+    /// copy of that file before gglib's ce7c3da7, byte for byte.
+    private static let renderWaitUntil1865 = """
+        {
+            "position": 2,
+            "reason": "image_render",
+            "said": "Waiting for an image render, step 3 of 20, 2 in line",
+            "step": 3,
+            "total": 20,
+            "type": "waiting"
+          }
+        """
+
     /// One of gglib's recorded `waiting` frames, from the fixture the core
-    /// tests read, found beside this file's package, without `said` when
-    /// `said` is false, as a gglib before 0.31.0 sends it.
+    /// tests read, found beside this file's package, or `image_render` as
+    /// gglib recorded it until #1865, without `said` when `said` is false,
+    /// as a gglib before 0.31.0 sends it.
     private static func recordedWait(_ key: String, said: Bool = true) throws -> RunWait {
         let file = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "GGChatCoreTests/Fixtures/gglib-runs-recorded.json")
-        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: file))
-        var frame = try XCTUnwrap((object as? [String: Any])?[key] as? [String: Any], "gglib recorded no \(key)")
+        let data = try key == "image_render" ? Data(renderWaitUntil1865.utf8) : Data(contentsOf: file)
+        let object = try JSONSerialization.jsonObject(with: data)
+        let recorded: Any? = key == "image_render" ? object : (object as? [String: Any])?[key]
+        var frame = try XCTUnwrap(recorded as? [String: Any], "gglib recorded no \(key)")
         if !said { frame["said"] = nil }
         return try JSONDecoder().decode(RunWait.self, from: JSONSerialization.data(withJSONObject: frame))
     }
