@@ -143,6 +143,10 @@ struct LiveRows: Equatable {
     /// The tool rows' text, in order.
     var lines: [String] { rows.filter { $0.kind == .tool }.map(\.text) }
 
+    /// Whether a stretch of thinking runs now: thinking text has come, and
+    /// nothing that ends a stretch since.
+    var thinks: Bool { thinking != nil }
+
     /// Takes one event of the reply, every one of them, so that a call only
     /// names the row made by the line just before it, read at `time`.
     mutating func take(_ event: ChatEvent, at time: Date) {

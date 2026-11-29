@@ -89,6 +89,13 @@ public final class LiveReply {
         self.continuingMessageID = continuingMessageID
     }
 
+    /// Whether the reply offers "Wrap up thinking": its run can be wrapped
+    /// up and a stretch of its thinking runs. The stream alone says so, and
+    /// a press, or the answer to one, changes nothing of it.
+    var offersWrapUp: Bool {
+        canWrapUp && liveRows.thinks
+    }
+
     /// Whether the reply shows the spinner: nothing of it has arrived, and no
     /// picture is being drawn or waited for in its place.
     var awaitsFirstToken: Bool {

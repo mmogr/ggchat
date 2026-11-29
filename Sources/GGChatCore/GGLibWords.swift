@@ -23,6 +23,11 @@
 // - The pill's pipe words, "Connecting", "Direct", "Relayed" and
 //   "Reconnect": how this device's own pipe to a machine is, which gglib
 //   says as a reach and a path and not as one word.
+// - "Wrap up thinking" and "Thinking wrapped up": not states but gglib's
+//   button for a press that ends a reply's thinking, in its window, and its
+//   `THINKING_WRAPPED_UP`, what its window and CLI print on a reply whose
+//   thinking was wrapped up. Neither is in the vocabulary, so both are kept
+//   by hand here.
 
 /// The words gglib says its states in.
 public enum GGLibWords {
@@ -68,6 +73,10 @@ public enum GGLibWords {
     /// again (`ModelGoneLine` in its GUI). Not in the vocabulary, which
     /// words states and not what a button does.
     public static let loadItAgain = "Load it again"
+
+    /// gglib's button for a press that ends the thinking of the step a
+    /// reply is in, and lets the reply go on. Not in the vocabulary.
+    public static let wrapUpThinking = "Wrap up thinking"
 
     /// The line a message to an away machine shows: gglib's "desk is away
     /// since 14:02. Your message will wait." (`ComposerFooter` in its GUI),

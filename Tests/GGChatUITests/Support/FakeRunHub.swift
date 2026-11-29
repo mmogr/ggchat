@@ -39,11 +39,13 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         var putsLost = 0
         /// Answers every cancel with a transport error.
         var cancelFails = false
-        /// Every press of wrap-up, by run, what each is refused with, and
-        /// whether each waits until this is set false again.
+        /// Every press of wrap-up, by run, what each is refused with,
+        /// whether each waits until this is set false again, and how many
+        /// had been called off by the time they were answered.
         var wrapUps: [String] = []
         var wrapUpFailure: ProviderError?
         var holdsWrapUps = false
+        var wrapUpsCalledOff = 0
         var starts: [(id: String, request: ChatRequest)] = []
         var reads: [(id: String, after: UInt32)] = []
         var cancels: [String] = []
@@ -216,6 +218,7 @@ final class FakeRunHub: RunProvider, DrawingProvider {
             return state.wrapUpFailure
         }
         while with({ $0.holdsWrapUps }) { await Task.yield() }
+        if Task.isCancelled { with { $0.wrapUpsCalledOff += 1 } }
         if let failure { throw failure }
         return info(id, .inProgress, lastSeq: 0)
     }

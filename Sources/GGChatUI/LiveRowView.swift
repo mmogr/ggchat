@@ -1,13 +1,44 @@
 import SwiftUI
 
 /// The rows a reply being written shows, in the order things happened, in
-/// either kind of chat (`LiveRows`), each drawn alike.
+/// either kind of chat (`LiveRows`), each drawn alike, and "Wrap up
+/// thinking" after the time of the stretch of thinking that runs, when the
+/// reply offers it (`wrapUp`).
 struct LiveRowsView: View {
     let rows: [LiveRow]
+    /// What a press of "Wrap up thinking" does, while the reply offers it:
+    /// its run can be wrapped up and a stretch of its thinking runs. Nil
+    /// otherwise, and then no row has the button.
+    var wrapUp: (@MainActor () -> Void)?
 
     var body: some View {
         ForEach(rows) { row in
+            LiveRowLine(row: row, wrapUp: wrapUp(for: row))
+        }
+    }
+
+    /// The press a row is drawn with: the reply's, on a stretch of thinking
+    /// that runs, and none on any other row. A settled stretch has none.
+    func wrapUp(for row: LiveRow) -> (@MainActor () -> Void)? {
+        row.kind == .thinking && row.state == .running ? wrapUp : nil
+    }
+}
+
+/// One row, and after it the button, when it has one. The button is beside
+/// the row and not in it, so VoiceOver reaches it as an element of its own
+/// while the row is still one element, heard as before. Both are one line of
+/// the caption font, and the button keeps its width while the row's text
+/// gives way, so the line is as high with the button as without it.
+struct LiveRowLine: View {
+    let row: LiveRow
+    let wrapUp: (@MainActor () -> Void)?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             LiveRowView(row: row)
+            if let wrapUp {
+                WrapUpButton(press: wrapUp)
+            }
         }
     }
 }

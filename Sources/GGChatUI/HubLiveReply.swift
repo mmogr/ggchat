@@ -104,6 +104,13 @@ public final class HubLiveReply {
         self.imageModel = imageModel
     }
 
+    /// Whether the reply offers "Wrap up thinking": its run can be wrapped
+    /// up, has not ended, and a stretch of its thinking runs, whether or not
+    /// it is being read now. The stream alone says so.
+    var offersWrapUp: Bool {
+        canWrapUp && !ended && liveRows.thinks
+    }
+
     /// Whether the reply shows the spinner: it has no words, its run has not
     /// ended, and no picture is being drawn or waited for in their place.
     var awaitsFirstToken: Bool {
