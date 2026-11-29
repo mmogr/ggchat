@@ -399,6 +399,55 @@ fresh
 printf '// edited\n' >>"$T/tree/Sources/GGLib/gglib_ffi.swift"
 refuses C6 "$T/tree" check_gglib_take.sh "Sources/GGLib is not GglibFFI-swift-1.0.0.zip as released"
 
+# T10: --local takes a made-up gglib checkout's build into build/ and
+# Sources/GGLib, and touches no copy, not the list and not Package.swift,
+# even when the list would be refused: it never reads it.
+CHECKOUT="$T/checkout"
+APPLE="$CHECKOUT/target/apple"
+put "$CHECKOUT/scripts/llama_pin.sh" '#!/bin/sh
+echo b9999'
+chmod +x "$CHECKOUT/scripts/llama_pin.sh"
+put "$CHECKOUT/Cargo.toml" '[workspace.package]
+version = "9.9.9"'
+put "$CHECKOUT/Cargo.lock" '[[package]]
+name = "uniffi"
+version = "0.29.0"'
+put "$APPLE/GglibFFI.xcframework/Info.plist" "gglib framework, built locally"
+put "$APPLE/llama-b9999/llama.xcframework/Info.plist" "llama framework, built locally"
+put "$APPLE/llama-b9999/pin.txt" "b9999"
+for file in gglib_ffi.swift GglibFFI.h module.modulemap; do
+    put "$APPLE/swift/$file" "// $file, built locally"
+done
+for list in kept refused; do
+    fresh
+    if [ "$list" = refused ]; then
+        put "$T/tree/$FIXTURES/gglib-extra.json" "nobody listed this"
+        printf 'not a line of the list\n' >>"$T/tree/scripts/gglib_files.txt"
+    fi
+    cp -R "$T/tree" "$T/before"
+    if ! run "$T/tree" pin_gglib.sh --local "$CHECKOUT"; then
+        fail "T10 ($list list): --local refused a checkout with its build: $(cat "$T/err")"
+    else
+        for path in "$FIXTURES" scripts/gglib_files.txt Package.swift; do
+            diff -r "$T/before/$path" "$T/tree/$path" >/dev/null || fail "T10 ($list list): --local changed $path"
+        done
+        diff -r "$APPLE/GglibFFI.xcframework" "$T/tree/build/GglibFFI.xcframework" >/dev/null \
+            || fail "T10 ($list list): build/GglibFFI.xcframework is not the checkout's"
+        diff -r "$APPLE/llama-b9999/llama.xcframework" "$T/tree/build/llama.xcframework" >/dev/null \
+            || fail "T10 ($list list): build/llama.xcframework is not the checkout's"
+        for file in gglib_ffi.swift GglibFFI.h module.modulemap; do
+            cmp -s "$APPLE/swift/$file" "$T/tree/Sources/GGLib/$file" \
+                || fail "T10 ($list list): Sources/GGLib/$file is not the checkout's"
+        done
+        [ "$(jq -c . "$T/tree/Sources/GGLib/binding.json")" = \
+            '{"gglib_version":"9.9.9","uniffi_version":"0.29.0","llama_pin":"b9999"}' ] \
+            || fail "T10 ($list list): binding.json is not the checkout's: $(cat "$T/tree/Sources/GGLib/binding.json")"
+        left=$(find "$T/tree" -name '.*')
+        [ -z "$left" ] || fail "S3 (--local): it left its staging behind: $left"
+    fi
+    rm -rf "$T/before"
+done
+
 # W1: the Update gglib workflow commits the copies and the list with the
 # Swift and the manifest.
 staged=$(grep -E '^ +git add ' "$ROOT/.github/workflows/update-gglib.yml" || true)
