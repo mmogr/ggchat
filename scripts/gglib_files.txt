@@ -1,0 +1,36 @@
+# Every gglib-* file in Tests/GGChatCoreTests/Fixtures, one a line, in one of
+# three forms, each field one space from the next:
+#
+#   <file> copy <path in gglib>
+#   <file> copy <path in gglib> at <gglib commit, all 40 hex characters>
+#   <file> here <what recorded it>
+#
+# A copy is byte for byte gglib's file at the release Package.swift pins or,
+# with "at", at that commit, which is ahead of the pin.
+# scripts/check_gglib_take.sh holds each one to it, and scripts/pin_gglib.sh
+# takes each one again with a release, keeping one that is ahead until a
+# release contains its commit. A file here was recorded or written in this
+# repo and is not a copy; the rest of its line says how. Lines that start
+# with "#", and empty ones, are notes. docs/contributing.md says how a copy
+# is taken.
+gglib-agent-run-events.jsonl here written in ggchat #154 (6ac2963) and added to in #171, #177 and #220: one of gglib's AgentEvents a line, in the shapes gglib-core/src/domain/agent/events.rs serialises (events_tests.rs at gglib a6f36850), framed as gglib-proxy's runs/sse.rs frames them
+gglib-chats-branching.json copy contracts/chats/branching.json
+gglib-chats-recorded.json copy contracts/chats/recorded.json at 8ae9c4e3973082d7ae9b745c21fd92d0a0e0deb7
+gglib-context-readings.json copy contracts/context/readings.json
+gglib-error-codes-v0.json copy docs/error-codes.json
+gglib-error-profile-not-found.json here added in ggchat's first commit (25bfac7), whose wire types were checked against a running gglib: gglib's answer for a profile it does not have
+gglib-images-drawing.json copy contracts/images/drawing.json
+gglib-models.json here recorded from a scratch gglib 0.31.0-rc.6 with three models and a listed profile, machine_name left out (ggchat cba6940)
+gglib-proxy-status-loop-guard-tripped.json here gglib-proxy-status.json as ggchat's first commit (25bfac7) added it, from before gglib named the loop guard's detector, kept under this name in #152 (17ed614)
+gglib-proxy-status-stream.sse here added in ggchat's first commit (25bfac7), whose wire types were checked against a running gglib, with its loop-guard keys changed in #152 (17ed614) to the ones gglib sends since
+gglib-proxy-status.json here added in ggchat's first commit (25bfac7), whose wire types were checked against a running gglib, with its loop-guard keys changed in #152 (17ed614) to the ones gglib sends since
+gglib-runs-recorded.json copy contracts/runs/recorded.json at ce7c3da77a18cdc2ac855d7bba542e5b4f06be20
+gglib-stream-reasoning.sse here recorded from a running gglib, in ggchat's first commit (25bfac7): a reply with reasoning, streamed
+gglib-stream-upstream-error.sse here written in ggchat #81 (b46f129) in the shape of gglib's own writes (forward.rs), keys sorted as serde_json writes them: an upstream that broke mid-reply
+gglib-stream-upstream-timeout.sse here written in ggchat #81 (b46f129) in the shape of gglib's own writes (sse_stream.rs), keys sorted as serde_json writes them: the first-byte timeout
+gglib-thinking-stream-chat.sse copy contracts/runs/thinking_stream_chat.txt at 24baf057c32c281a8967ea624324030b82428b54
+gglib-thinking-stream.sse copy contracts/runs/thinking_stream.txt at 24baf057c32c281a8967ea624324030b82428b54
+gglib-thinking-wrapped-up-chat.sse copy contracts/runs/thinking_wrapped_up_chat.txt at ce7c3da77a18cdc2ac855d7bba542e5b4f06be20
+gglib-thinking-wrapped-up.sse copy contracts/runs/thinking_wrapped_up.txt at ce7c3da77a18cdc2ac855d7bba542e5b4f06be20
+gglib-tool-progress.json copy contracts/runs/tool_progress.json
+gglib-vocabulary-words.json copy contracts/vocabulary/words.json
