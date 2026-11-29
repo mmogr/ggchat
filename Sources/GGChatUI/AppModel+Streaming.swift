@@ -193,7 +193,7 @@ extension AppModel {
             live.made += images.filter { image in !live.made.contains { $0.id == image.id } }
             live.exchanges.take(event)
         case .toolCalled, .toolAnswered: live.exchanges.take(event)
-        case .tool, .toolCallPiece, .progress, .toolProgress, .toolEnded, .waiting: break
+        case .tool, .toolCallPiece, .progress, .toolProgress, .toolEnded, .waiting, .thinkingWrappedUp: break
         }
     }
 

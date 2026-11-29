@@ -97,6 +97,7 @@ extension OpenAICompatibleProvider {
             return [.usage(usage, reason: agent.finishReason)]
         case "text_delta": return agent.content.map { [.delta($0)] } ?? []
         case "reasoning_delta": return agent.content.map { [.reasoning($0)] } ?? []
+        case wrapUpMarkType: return [.thinkingWrappedUp]
         case "tool_call_start":
             let line = agent.displayName.map { name in agent.argsSummary.map { "\(name): \($0)" } ?? name }
             return (line.map { [.tool($0)] } ?? []) + (ToolFrames.call(in: data).map { [.toolCalled($0)] } ?? [])

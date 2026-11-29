@@ -2,6 +2,13 @@
 public enum ChatEvent: Sendable, Equatable {
     case delta(String)
     case reasoning(String)
+    /// gglib took a press of "Wrap up thinking" for the reply
+    /// (`RunProvider.wrapUpRun`) and told the model to stop thinking: its
+    /// `{"type":"thinking_wrapped_up"}`, numbered like any other of the
+    /// run's events and the same on both kinds of run. It ends nothing: the
+    /// answer text or the tool call that follows ends the stretch. Only a
+    /// run sends one.
+    case thinkingWrappedUp
     /// How much of the prompt has been read, sent by gglib before a model
     /// call's first word: in a chat stream when the request asks for it, and
     /// in an agent run before each of its calls.

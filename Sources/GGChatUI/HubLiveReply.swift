@@ -143,7 +143,7 @@ public final class HubLiveReply {
             usage = counted
             finishReason = reason
         case .progress, .error, .finished, .tool, .toolCallPiece, .toolCalled, .toolEnded, .toolAnswered,
-            .toolProgress, .waiting:
+            .toolProgress, .waiting, .thinkingWrappedUp:
             break
         }
     }
