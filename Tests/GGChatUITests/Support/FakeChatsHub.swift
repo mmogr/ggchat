@@ -39,6 +39,9 @@ final class FakeChatsHub: HubChatsProvider, DrawingProvider {
         var turnKind = RunKind.agent
         /// How the run a turn starts stands when the answer comes back.
         var turnStatus = RunStatus.queued
+        /// What that answer says of whether the run's thinking can be
+        /// wrapped up: as it stands, a gglib from before the press.
+        var turnCanWrapUp = false
         /// Holds every cancel until it is set false again, and counts them.
         var holdsCancels = false
         var cancelsAsked = 0
@@ -194,7 +197,8 @@ final class FakeChatsHub: HubChatsProvider, DrawingProvider {
             }
             state.turnsLost -= 1
             let info = RunInfo(
-                id: runID, kind: state.turnKind, status: state.turnStatus, createdAtMs: 1_790_000_000_000, lastSeq: 0)
+                id: runID, kind: state.turnKind, status: state.turnStatus, createdAtMs: 1_790_000_000_000, lastSeq: 0,
+                canWrapUp: state.turnCanWrapUp)
             return (state.turnFailure, state.turnsLost >= 0, info)
         }
         if let failure { throw failure }

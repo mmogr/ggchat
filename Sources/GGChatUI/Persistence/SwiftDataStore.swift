@@ -146,7 +146,8 @@ public final class SwiftDataStore: Store {
                         images: Self.images(from: message.imagesData), originID: message.originID,
                         draws: message.draws ?? false,
                         runFrames: message.runFrames.flatMap(RunFrames.init(rawValue:)),
-                        exchanges: Self.exchanges(from: message.exchangesData))
+                        exchanges: Self.exchanges(from: message.exchangesData),
+                        runCanWrapUp: message.runCanWrapUp ?? false)
                 },
                 systemPrompt: record.systemPrompt, createdAt: record.createdAt, updatedAt: record.updatedAt,
                 hasUnreadReply: record.hasUnreadReply ?? false, context: Self.reading(from: record.contextData),
@@ -195,6 +196,7 @@ public final class SwiftDataStore: Store {
                 }
                 Self.assign(\.draws, of: row, to: message.draws ? true : nil)
                 Self.assign(\.runFrames, of: row, to: message.runFrames?.rawValue)
+                Self.assign(\.runCanWrapUp, of: row, to: message.runCanWrapUp ? true : nil)
                 if Self.exchanges(from: row.exchangesData) != message.exchanges {
                     row.exchangesData = try Self.data(of: message.exchanges)
                 }
@@ -255,7 +257,7 @@ public final class SwiftDataStore: Store {
             runID: message.runID, runCursor: message.runCursor.map(Int.init),
             imagesData: try Self.data(of: message.images), originID: message.originID,
             draws: message.draws ? true : nil, runFrames: message.runFrames?.rawValue,
-            exchangesData: try Self.data(of: message.exchanges))
+            exchangesData: try Self.data(of: message.exchanges), runCanWrapUp: message.runCanWrapUp ? true : nil)
     }
 
     /// With its images that no other conversation names.

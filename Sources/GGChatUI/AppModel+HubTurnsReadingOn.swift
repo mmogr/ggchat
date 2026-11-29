@@ -3,10 +3,11 @@ import GGChatCore
 
 // Walking away from a reply a Mac is writing to its chat, and reading on.
 // Leaving the chat, or the background, walks away: the Mac goes on writing,
-// the reply is kept in memory with its cursor, and its run's id and chat are
-// kept on the provider's row. Opening the chat again, coming back, and its
-// pipe coming up read on from the cursor; a launch, which has none of the
-// text, reads the run from its start. As for this device's own replies (ADR
+// the reply is kept in memory with its cursor, and its run's id, its chat and
+// whether its thinking can be wrapped up are kept on the provider's row.
+// Opening the chat again, coming back, and its pipe coming up read on from
+// the cursor; a launch, which has none of the text, reads the run from its
+// start. As for this device's own replies (ADR
 // 0002), a reading that got nothing reads on after a pause, a few times.
 extension AppModel {
     /// Reads on from the chat open's reply, when nobody is reading it, the
@@ -82,7 +83,7 @@ extension AppModel {
     /// its provider's row, over the ones before.
     func keepHubRuns(_ providerID: UUID) {
         let runs = hubReplies.filter { $0.providerID == providerID && $0.started && !$0.ended }
-            .map { HeldHubRun(runID: $0.runID, chatID: $0.chatID) }
+            .map { HeldHubRun(runID: $0.runID, chatID: $0.chatID, canWrapUp: $0.canWrapUp) }
         do {
             try store.save(hubRuns: runs, forProvider: providerID)
         } catch {
@@ -99,6 +100,7 @@ extension AppModel {
                     let reply = HubLiveReply(
                         providerID: config.id, chatID: run.chatID, runID: run.runID, question: nil)
                     reply.started = true
+                    reply.canWrapUp = run.canWrapUp
                     hubReplies.append(reply)
                 }
             } catch {

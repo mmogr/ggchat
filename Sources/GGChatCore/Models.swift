@@ -22,6 +22,10 @@ public enum Role: String, Codable, Sendable, Equatable, Hashable {
 /// `runFrames` is how the run named by `runID` writes its events, when not
 /// as the chat route's chunks, so a reply read on is read with the decoder
 /// its run needs; nil with `runID`, and for a run of chunks.
+/// `runCanWrapUp` is what the run's `PUT` was answered with of whether its
+/// thinking can be wrapped up (`RunInfo.canWrapUp`), kept beside its id so
+/// a reply read on offers the press without asking again; false with
+/// `runID`.
 /// `exchanges` is the tools a reply called and what each answered, in
 /// order, as a run with gglib's tools said them: drawn under a reply as a
 /// collapsed row each, and sent back to a gglib with the reply so the model
@@ -41,6 +45,7 @@ public struct Message: Identifiable, Codable, Sendable, Equatable, Hashable {
     public var draws: Bool
     public var runFrames: RunFrames?
     public var exchanges: [ToolExchange]
+    public var runCanWrapUp: Bool
 
     public init(
         id: UUID = UUID(),
@@ -56,7 +61,8 @@ public struct Message: Identifiable, Codable, Sendable, Equatable, Hashable {
         originID: UUID? = nil,
         draws: Bool = false,
         runFrames: RunFrames? = nil,
-        exchanges: [ToolExchange] = []
+        exchanges: [ToolExchange] = [],
+        runCanWrapUp: Bool = false
     ) {
         self.id = id
         self.role = role
@@ -72,6 +78,7 @@ public struct Message: Identifiable, Codable, Sendable, Equatable, Hashable {
         self.draws = draws
         self.runFrames = runFrames
         self.exchanges = exchanges
+        self.runCanWrapUp = runCanWrapUp
     }
 
     /// Whether a hub is still writing this reply, away from this device.

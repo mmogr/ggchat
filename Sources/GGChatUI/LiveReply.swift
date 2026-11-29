@@ -44,6 +44,10 @@ public final class LiveReply {
     /// How the run writes its events, as its `PUT` was answered or, for a
     /// reply read on, as its message kept it.
     var frames = RunFrames.openai
+    /// Whether the run's thinking can be wrapped up, as its `PUT` was
+    /// answered or, for a reply read on, as its message kept it; never asked
+    /// for again. False for a reply that is not a run.
+    var canWrapUp = false
     /// What the last finished model call counted and why it ended, and the
     /// model the reply was asked of. `finish` makes the conversation's
     /// reading of them, and only for a reply that finished.

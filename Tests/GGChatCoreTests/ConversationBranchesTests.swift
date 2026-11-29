@@ -11,7 +11,9 @@ final class ConversationBranchesTests: XCTestCase {
             title: "Kyoto", model: "m",
             messages: [
                 Message(role: .user, content: "Plan a trip", createdAt: stamp),
-                Message(role: .assistant, content: "Day 1", createdAt: stamp, runID: "run-1", runCursor: 4),
+                Message(
+                    role: .assistant, content: "Day 1", createdAt: stamp, runID: "run-1", runCursor: 4,
+                    runCanWrapUp: true),
             ], systemPrompt: "Be brief.", createdAt: stamp, updatedAt: stamp, thinkingOff: true,
             imageModelID: 7, toolChoice: ToolChoice(off: true, picked: [3], seen: [3, 9]))
     }
@@ -33,6 +35,7 @@ final class ConversationBranchesTests: XCTestCase {
         XCTAssertEqual(branch.messages.map(\.originID), original.messages.map(\.id))
         XCTAssertFalse(branch.messages.contains(where: \.isBeingWritten), "a copy carries a run")
         XCTAssertNil(branch.messages[1].runCursor)
+        XCTAssertFalse(branch.messages[1].runCanWrapUp, "a copy can wrap up a run it does not carry")
     }
 
     func testABranchOfABranchIsOfTheFirstFamilyAndCopiesTheFirstMessages() throws {

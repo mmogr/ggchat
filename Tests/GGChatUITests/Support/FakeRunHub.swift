@@ -71,6 +71,9 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         var saysNoFrames = false
         /// What a run that draws says of its frames, in place of `agent`.
         var saysFrames: RunFrames?
+        /// What the answer to a run's `PUT` says of whether its thinking can
+        /// be wrapped up: as it stands, a gglib from before the press.
+        var canWrapUp = false
         /// The images the hub holds, by id, the id of every one read, and
         /// what the next reads are answered with, one failure each.
         var images: [String: Data] = [:]
@@ -137,7 +140,7 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         case .runs:
             let agent = request.runsAgentLoop
             let frames: RunFrames? = agent && !with(\.saysNoFrames) ? with(\.saysFrames) ?? .agent : nil
-            return info(id, .queued, lastSeq: 0, frames: frames)
+            return info(id, .queued, lastSeq: 0, frames: frames, canWrapUp: with(\.canWrapUp))
         case .refused(let error): throw error
         }
     }
@@ -229,10 +232,10 @@ final class FakeRunHub: RunProvider, DrawingProvider {
 
     private func info(
         _ id: String, _ status: RunStatus, lastSeq: UInt32, error: RunError? = nil, model: String? = nil,
-        frames: RunFrames? = nil
+        frames: RunFrames? = nil, canWrapUp: Bool = false
     ) -> RunInfo {
         RunInfo(
             id: id, kind: .chat, status: status, model: model, createdAtMs: 1_790_000_000_000, lastSeq: lastSeq,
-            error: error, frames: frames)
+            error: error, frames: frames, canWrapUp: canWrapUp)
     }
 }

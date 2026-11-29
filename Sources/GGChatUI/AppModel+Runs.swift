@@ -50,6 +50,7 @@ extension AppModel {
             return giveUp(live, saying: "is writing this reply in a way this version of the app cannot read.")
         }
         live.frames = info.frames ?? .openai
+        live.canWrapUp = info.canWrapUp
         await readRun(on: hub, live: live)
     }
 

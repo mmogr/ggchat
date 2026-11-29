@@ -60,6 +60,10 @@ public final class HubLiveReply {
     let key = UUID()
     /// The last of the run's events this reply holds.
     var cursor: UInt32 = 0
+    /// Whether the run's thinking can be wrapped up, as the turn's `PUT` was
+    /// answered or, after a relaunch, as its held run kept it; never asked
+    /// for again.
+    var canWrapUp = false
     /// The ids the Mac holds the images under, once each was answered by
     /// `POST gglib/attachments`. A turn put again sends them only when it does not.
     @ObservationIgnored var uploaded: [String]?

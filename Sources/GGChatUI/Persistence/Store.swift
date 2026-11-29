@@ -71,10 +71,28 @@ public struct SeenHubChat: Codable, Sendable, Equatable {
 public struct HeldHubRun: Codable, Sendable, Equatable {
     public let runID: String
     public let chatID: Int64
+    /// Whether the turn's `PUT` was answered with a run whose thinking can
+    /// be wrapped up (`RunInfo.canWrapUp`), kept so a reply read on after a
+    /// relaunch offers the press without asking again.
+    public let canWrapUp: Bool
 
-    public init(runID: String, chatID: Int64) {
+    public init(runID: String, chatID: Int64, canWrapUp: Bool = false) {
         self.runID = runID
         self.chatID = chatID
+        self.canWrapUp = canWrapUp
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case runID, chatID, canWrapUp
+    }
+
+    /// A held run a build from before the press kept has no word on it, and
+    /// reads as one that cannot be wrapped up rather than as none at all.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        runID = try container.decode(String.self, forKey: .runID)
+        chatID = try container.decode(Int64.self, forKey: .chatID)
+        canWrapUp = try container.decodeIfPresent(Bool.self, forKey: .canWrapUp) ?? false
     }
 }
 
