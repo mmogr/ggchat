@@ -5,13 +5,13 @@ import XCTest
 /// Replays the run bodies gglib records (`contracts/runs/recorded.json` there,
 /// copied here as a fixture) against the Swift run types, and its
 /// `tool_reply` frames against how an agent run's events are read. The copy
-/// is of gglib's main at ce7c3da7, byte for byte, taken whole: it records a
-/// run's `frames`, `can_wrap_up` on the runs whose thinking can be wrapped
-/// up, `model_load`, the wait while its model loads, and `agent_slot`, the
-/// wait for a free agent slot, each wait with the sentence it is shown as,
-/// `said`. gglib #1865 took `image_render`, the wait behind a picture, out
-/// of the file; the frame it recorded until then is kept here, in
-/// `renderWaitUntil1865`.
+/// is byte for byte, taken whole, from the gglib `scripts/gglib_files.txt`
+/// names: it records a run's `frames`, `can_wrap_up` on the runs whose
+/// thinking can be wrapped up, `model_load`, the wait while its model loads,
+/// and `agent_slot`, the wait for a free agent slot, each wait with the
+/// sentence it is shown as, `said`. gglib #1865 took `image_render`, the
+/// wait behind a picture, out of the file; the frame it recorded until then
+/// is kept here, in `renderWaitUntil1865`.
 final class RunsWireTests: XCTestCase {
     private struct Recorded: Decodable {
         let queued: RunInfo

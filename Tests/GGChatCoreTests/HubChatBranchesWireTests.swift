@@ -3,8 +3,9 @@ import XCTest
 @testable import GGChatCore
 
 /// Replays the branching bodies gglib records (`contracts/chats/recorded.json`
-/// there, copied here byte for byte as `gglib-chats-recorded.json` from gglib
-/// pull request #1380) against the Swift hub types (ADR 0010): `branch_open`,
+/// there, copied here byte for byte as `gglib-chats-recorded.json`, from the
+/// gglib `scripts/gglib_files.txt` names; gglib pull request #1380 added
+/// these bodies) against the Swift hub types (ADR 0010): `branch_open`,
 /// a branch made by an edit, read with its branch point; `change`, the edit
 /// this build sends; `changed`, the Mac's answer; and `answer_turn`, the turn
 /// that answers the branch's question.

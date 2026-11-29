@@ -8,7 +8,8 @@ import XCTest
 /// among a plain chat run's chunks too (gglib's `docs/remote.md` at
 /// ce7c3da7, the two paragraphs on wrap-up).
 ///
-/// The two recordings are gglib's own, at ce7c3da7, copied byte for byte:
+/// The two recordings are gglib's own, copied byte for byte from the gglib
+/// `scripts/gglib_files.txt` names:
 /// `gglib-thinking-wrapped-up.sse` is `contracts/runs/thinking_wrapped_up.txt`,
 /// an agent run's frames, and `gglib-thinking-wrapped-up-chat.sse` is
 /// `contracts/runs/thinking_wrapped_up_chat.txt`, a plain chat run's chunks.

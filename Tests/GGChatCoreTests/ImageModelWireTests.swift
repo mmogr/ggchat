@@ -6,7 +6,8 @@ import XCTest
 /// The image models a hub lists, and the choice among them a message that
 /// draws carries, as this device reads and writes them. gglib's recorded
 /// answers are `contracts/images/drawing.json` there, copied here byte for
-/// byte as `gglib-images-drawing.json` from gglib's main at ee456712.
+/// byte as `gglib-images-drawing.json`, from the gglib
+/// `scripts/gglib_files.txt` names.
 final class ImageModelWireTests: XCTestCase {
     private func answer(_ body: String) throws -> Drawing {
         try JSONDecoder().decode(Drawing.self, from: Data(body.utf8))
