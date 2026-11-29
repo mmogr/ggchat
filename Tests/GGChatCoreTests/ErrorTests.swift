@@ -29,10 +29,11 @@ final class ErrorTests: XCTestCase {
         XCTAssertEqual(ProviderError.whereToLook(forCode: nil), .unknown)
     }
 
-    /// The vocabulary is two published lists, each vendored byte for byte and
-    /// pinned by its digest: modelpipe's `docs/error-codes-v0.json` at v0.6.0,
-    /// and gglib's `docs/error-codes.json` at v0.35.0. The lists say where the
-    /// vocabulary's codes come from, not who can write one in the wild:
+    /// The vocabulary is two published lists, each vendored byte for byte:
+    /// modelpipe's `docs/error-codes-v0.json` at v0.6.0, pinned here by its
+    /// digest, and gglib's `docs/error-codes.json`, from the gglib
+    /// `scripts/gglib_files.txt` names. The lists say where the vocabulary's
+    /// codes come from, not who can write one in the wild:
     /// `invalid_pairing_code` is in modelpipe's list because its edge answers
     /// the pairing route from 0.6. gglib's own proxy route,
     /// `POST /v1/remote/pair`, wrote the same code from v0.16.0 to v0.18.x.
@@ -40,10 +41,14 @@ final class ErrorTests: XCTestCase {
     /// edge writes the code at `POST /modelpipe/pair`. A list supplies the
     /// vocabulary and nothing else; which side to look at stays decided here,
     /// because `incomplete_request` is written by the serving side and still
-    /// means "your upload stopped". The digest catches an edit by hand; a
-    /// change upstream shows only when the copy is refreshed on purpose.
+    /// means "your upload stopped". modelpipe's digest catches an edit by
+    /// hand, and a change to its list shows only when its copy is refreshed
+    /// on purpose. gglib's copy has no digest here: it is taken again with
+    /// each gglib release, and `scripts/check_gglib_take.sh` holds it to
+    /// gglib's file byte for byte.
     func testThePublishedHalfOfTheVocabularyIsModelpipesOwnList() throws {
-        let publishedCodes = try codes(in: "modelpipe-error-codes-v0.json", from: "modelpipe v0.6.0")
+        let publishedCodes = try codes(
+            in: "modelpipe-error-codes-v0.json", digest: Self.modelpipeDigest, from: "modelpipe v0.6.0")
         let published: Set<ProviderError.Code> = [
             .invalidAPIKey, .badRequest, .badGateway, .backendUnreachable, .tunnelUnavailable,
             .incompleteRequest, .invalidPairingCode,
@@ -55,14 +60,18 @@ final class ErrorTests: XCTestCase {
 
     /// gglib's half used to be typed in here from memory, so a code gglib
     /// added failed nothing and reached the person with no line of its own.
-    /// Now every code gglib publishes is in exactly one of three places: the
-    /// vocabulary, the constants other parts of ggchat match it by, or
-    /// `notShownHere`. Every code in the vocabulary is in one published list
-    /// or the other. `invalid_api_key` is in both: modelpipe's bearer check
-    /// and gglib's write it, and both stand on the serving machine.
+    /// Now every code gglib publishes is in exactly one of four places: the
+    /// vocabulary, the constants other parts of ggchat match it by,
+    /// `notShownHere`, or `notAnsweredYet`. Every code in the vocabulary is
+    /// in one published list or the other. `invalid_api_key` is in both:
+    /// modelpipe's bearer check and gglib's write it, and both stand on the
+    /// serving machine.
     func testGglibsHalfOfTheVocabularyIsGglibsOwnList() throws {
-        let modelpipe = try codes(in: "modelpipe-error-codes-v0.json", from: "modelpipe v0.6.0")
-        let gglib = try codes(in: "gglib-error-codes-v0.json", from: "gglib v0.35.0")
+        let modelpipe = try codes(
+            in: "modelpipe-error-codes-v0.json", digest: Self.modelpipeDigest, from: "modelpipe v0.6.0")
+        // No digest: scripts/check_gglib_take.sh holds this copy to gglib's file.
+        let gglib = try codes(
+            in: "gglib-error-codes-v0.json", digest: nil, from: "the gglib scripts/gglib_files.txt names")
         let vocabulary = Set(ProviderError.Code.allCases.map(\.rawValue))
         // Codes ggchat matches by string outside the vocabulary, read from
         // the constants themselves: the hub's chats routes, its runs routes
@@ -89,11 +98,24 @@ final class ErrorTests: XCTestCase {
             // another version, which its model list already says.
             "unknown_route", "method_not_allowed", "no_daemon_to_stop",
         ]
-        for code in gglib.subtracting(vocabulary).subtracting(answeredElsewhere).subtracting(notShownHere).sorted() {
+        // Codes gglib publishes that nobody here has answered or filed yet:
+        // no case, no hint, and no decision that none is wanted. Each reads
+        // as `.unknown`, so gglib's sentence is shown with no hint of its
+        // own. This is a gap, not a choice: a code leaves it for the
+        // vocabulary or for `notShownHere`.
+        let notAnsweredYet: Set<String> = ["model_load_failed", "no_answer"]
+        let accounted = vocabulary.union(answeredElsewhere).union(notShownHere).union(notAnsweredYet)
+        for code in gglib.subtracting(accounted).sorted() {
             XCTFail(
                 "gglib publishes \(code) and nothing here has read it: give it a case in ProviderError.Code "
                     + "and an answer in whereToLook, or file it in notShownHere with why")
         }
+        for code in notAnsweredYet.subtracting(gglib).sorted() {
+            XCTFail("\(code) is in notAnsweredYet and gglib no longer publishes it: take it out")
+        }
+        XCTAssertTrue(
+            notAnsweredYet.isDisjoint(with: vocabulary.union(answeredElsewhere).union(notShownHere)),
+            "a code in notAnsweredYet has been answered or filed: take it out of notAnsweredYet")
         for code in answeredElsewhere.subtracting(gglib).sorted() {
             XCTFail("ggchat matches \(code) by string and gglib does not publish it: check the constant's spelling")
         }
@@ -104,26 +126,31 @@ final class ErrorTests: XCTestCase {
             answeredElsewhere.isDisjoint(with: notShownHere),
             "a code ggchat matches by string is also filed in notShownHere, which says nothing matches it")
         XCTAssertEqual(
-            vocabulary, modelpipe.union(gglib).subtracting(answeredElsewhere).subtracting(notShownHere),
+            vocabulary,
+            modelpipe.union(gglib).subtracting(answeredElsewhere).subtracting(notShownHere).subtracting(notAnsweredYet),
             "a code in the vocabulary is in neither published list, or is also matched elsewhere or filed "
-                + "in notShownHere")
+                + "in notShownHere or notAnsweredYet")
     }
 
-    /// A vendored list's codes, once its digest says it is the copy taken
-    /// from the tag named.
+    /// The SHA-256 of modelpipe's list as vendored.
+    private static let modelpipeDigest = "3bac9cebc2a933e2f663272e62d6d2cae296b7471358ca306405ebc1c993f5bc"
+
+    /// A vendored list's codes. Given a digest, the list must hash to it,
+    /// which says it is the copy taken from the source named. With none, as
+    /// for gglib's list, something else holds the copy to its source.
     private func codes(
-        in fixture: String, from tag: String, file: StaticString = #filePath, line: UInt = #line
+        in fixture: String, digest pinned: String?, from source: String, file: StaticString = #filePath,
+        line: UInt = #line
     ) throws -> Set<String> {
         let data = try Fixtures.data(fixture)
         #if canImport(CryptoKit)
-            let digests = [
-                "modelpipe-error-codes-v0.json": "3bac9cebc2a933e2f663272e62d6d2cae296b7471358ca306405ebc1c993f5bc",
-                "gglib-error-codes-v0.json": "5f1b2894af92f77bffe616b92a3a1ac8da1acb2954ed83668dae78eb07fdd5dd",
-            ]
-            let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-            XCTAssertEqual(
-                digest, digests[fixture],
-                "the vendored list differs from \(tag)'s: refresh it from the tag, not by hand", file: file, line: line)
+            if let pinned {
+                let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+                XCTAssertEqual(
+                    digest, pinned,
+                    "the vendored list is not the one taken from \(source): take it again from there, not by hand, "
+                        + "and give a list taken on purpose its new digest here", file: file, line: line)
+            }
         #endif
         struct Published: Decodable {
             struct Entry: Decodable { let code: String }

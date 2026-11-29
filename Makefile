@@ -76,6 +76,7 @@ enforce:
 	scripts/check_readme_claims.sh
 	scripts/check_test_counts.sh
 	scripts/check_phone_device.sh
+	scripts/check_gglib_copies.sh
 	# Last, because it needs the network and refuses a tree that pins no
 	# release, which every check above can still be read on.
 	scripts/check_gglib_take.sh

@@ -3,17 +3,15 @@ import XCTest
 @testable import GGChatCore
 
 /// Replays the chat bodies gglib records (`contracts/chats/recorded.json`
-/// there, copied here byte for byte as `gglib-chats-recorded.json` from
-/// gglib pull request #1380, the one that adds branching; its branching
-/// bodies are `HubChatBranchesWireTests`')
+/// there, copied here byte for byte as `gglib-chats-recorded.json`, from the
+/// gglib `scripts/gglib_files.txt` names; gglib pull request #1380 added its
+/// branching bodies, which are `HubChatBranchesWireTests`')
 /// against the Swift hub chat types, its `turn`, `image_turn` and
 /// `thinking_turn` against the bodies this build sends to carry a chat on,
 /// and its `upload` against how an image sent to the hub is named. Its
-/// `tool_reply`, the rows of a reply whose tool made an image, is from
-/// gglib's `test(contracts): a tool result with images is recorded`, copied
-/// the same way. The copy now is of gglib PR #2256 at 0c77bb0e, unmerged
-/// when copied: gglib's main at ee456712, whose `image_model_turn`
-/// `ImageModelWireTests` replays, and `wrapped_up_reply` (`WrapUpSavedWireTests`).
+/// `tool_reply` is the rows of a reply whose tool made an image. It also
+/// holds `image_model_turn`, which `ImageModelWireTests` replays, and
+/// `wrapped_up_reply` (`WrapUpSavedWireTests`).
 ///
 /// The opened chat remembers its thinking switched off, and ends with a turn
 /// sent from a device whose reply did not finish: its finished reply's row

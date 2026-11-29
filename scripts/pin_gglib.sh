@@ -4,17 +4,28 @@
 #   scripts/pin_gglib.sh <version>
 #   scripts/pin_gglib.sh --local <gglib checkout>
 #
-# <version>, 0.28.0-rc.2 say, takes release v<version> of mmogr/gglib. Its
-# SHA256SUMS and its three archives are downloaded into a fresh temporary
-# directory and each archive is checked against its line there before
-# anything here changes. Then Sources/GGLib is replaced by the four files of
-# the swift archive, binding.json included, which names what the framework's
-# build_info() reports; and last the three lines Package.swift keeps for it are
-# rewritten (the version, and each framework archive's checksum, which is its
-# SHA-256), the rewrite refused if it left the file as it was. Each is made
-# beside its place and moved in by rename, so neither is ever half written.
-# Commit the two together: the Swift and the frameworks are one artifact, and
-# scripts/check_gglib_take.sh holds the vendored Swift to the release.
+# <version>, 0.28.0-rc.2 say, takes release v<version> of mmogr/gglib, with
+# the copies of gglib's files that scripts/gglib_files.txt lists. The list is
+# read first, and refused unless it is readable and names every gglib-* file
+# in Tests/GGChatCoreTests/Fixtures. The release's SHA256SUMS and its three
+# archives are downloaded into a fresh temporary directory and each archive
+# is checked against its line there; then each copy is downloaded at the
+# release's tag, but for one ahead of the pin, whose note names a gglib
+# commit: that one is kept as it is, with its note, unless GitHub's compare
+# API says the release contains the commit, and then it is the release's
+# file and its note goes (scripts/lib/gglib_files.sh holds these rules). All
+# of that is done before anything here changes, and a download or an answer
+# that fails stops the take there. Then Sources/GGLib is replaced by the four
+# files of the swift archive, binding.json included, which names what the
+# framework's build_info() reports; then the copies that changed, and the
+# list if a note went; and last the three lines Package.swift keeps for it
+# are rewritten (the version, and each framework archive's checksum, which
+# is its SHA-256), the rewrite refused if it left the file as it was. Each is
+# made beside its place and moved in by rename, so none is ever half
+# written. It says which copies moved and which were kept ahead. Commit them
+# all together: the Swift, the frameworks and the files gglib records are
+# one release, and scripts/check_gglib_take.sh holds the vendored Swift and
+# every copy to it.
 #
 # --local <gglib checkout> takes that checkout's own build instead, for a
 # build with GGLIB_FFI_LOCAL_XCFRAMEWORK=1. Its target/apple/GglibFFI.xcframework
@@ -143,7 +154,11 @@ VERSION=$1
 # The version becomes part of a URL and three file names.
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || fail "'$VERSION' is not a version (X.Y.Z, or X.Y.Z-suffix)"
 
-RELEASE="https://github.com/mmogr/gglib/releases/download/v$VERSION"
+# shellcheck source=lib/gglib_files.sh
+. "$ROOT/scripts/lib/gglib_files.sh"
+gglib_files_read
+
+RELEASE="$GGLIB_RELEASES_URL/v$VERSION"
 FRAMEWORK_ZIP="GglibFFI-$VERSION.xcframework.zip"
 SWIFT_ZIP="GglibFFI-swift-$VERSION.zip"
 LLAMA_ZIP="llama-$VERSION.xcframework.zip"
@@ -190,18 +205,42 @@ sed -E \
 if cmp -s "$MANIFEST" "$WORK/Package.swift"; then
     fail "Package.swift already pins gglib $VERSION at these checksums; nothing was taken"
 fi
+gglib_files_take "$VERSION" "$WORK"
+
 # The manifest goes in last, by rename, so a take that stops short leaves it
 # pinning the release it pinned, which check_gglib_take.sh holds the vendored
-# Swift to.
+# Swift and the copies to.
 stage_vendored "$WORK/swift" "${SWIFT_FILES[@]}" binding.json
 swift=$STAGE
+staging "$FIXTURES"
+copies=$STAGE
+for name in ${MOVED[@]+"${MOVED[@]}"}; do
+    cp "$WORK/copies/$name" "$copies/$name"
+done
+staging "$GGLIB_FILES"
+list=$STAGE
+cp "$WORK/gglib_files.txt" "$list/gglib_files.txt"
 staging "$MANIFEST"
 manifest=$STAGE
 cp "$WORK/Package.swift" "$manifest/Package.swift"
 swap_in "$swift" "$VENDORED"
+for name in ${MOVED[@]+"${MOVED[@]}"}; do
+    mv "$copies/$name" "$FIXTURES/$name"
+done
+cmp -s "$list/gglib_files.txt" "$GGLIB_FILES" || mv "$list/gglib_files.txt" "$GGLIB_FILES"
 mv "$manifest/Package.swift" "$MANIFEST"
 
+# The names given, or none.
+names() {
+    local joined
+    [ $# -gt 0 ] || { echo none; return; }
+    joined=$(printf '%s, ' "$@")
+    echo "${joined%, }"
+}
 echo "pin_gglib: Package.swift pins gglib $VERSION:"
 echo "  $FRAMEWORK_ZIP $FRAMEWORK_SUM"
 echo "  $LLAMA_ZIP $LLAMA_SUM"
-echo "pin_gglib: Sources/GGLib is $SWIFT_ZIP; commit both together"
+echo "pin_gglib: Sources/GGLib is $SWIFT_ZIP"
+echo "pin_gglib: copies moved: $(names ${MOVED[@]+"${MOVED[@]}"})"
+echo "pin_gglib: copies kept ahead: $(names ${KEPT[@]+"${KEPT[@]}"})"
+echo "pin_gglib: commit them all together"

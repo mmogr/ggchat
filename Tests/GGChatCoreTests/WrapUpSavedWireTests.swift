@@ -5,10 +5,10 @@ import XCTest
 /// The Mac's mark on a reply whose thinking was wrapped up, as it saves it:
 /// `"thinkingWrappedUp": true` in the metadata of that turn's assistant row.
 /// The rows are gglib's `wrapped_up_reply` in `contracts/chats/recorded.json`,
-/// copied here byte for byte as `gglib-chats-recorded.json` from gglib pull
-/// request #2256 at 0c77bb0e, made by gglib's own row writer: an assistant
-/// row with no words that called a tool and carries the mark, the tool's
-/// row, and the answer's row with no mark.
+/// copied here byte for byte as `gglib-chats-recorded.json`, from the gglib
+/// `scripts/gglib_files.txt` names, made by gglib's own row writer (gglib
+/// pull request #2256): an assistant row with no words that called a tool and
+/// carries the mark, the tool's row, and the answer's row with no mark.
 final class WrapUpSavedWireTests: XCTestCase {
     private func recordedRows() throws -> [HubMessage] {
         let object = try JSONSerialization.jsonObject(with: try Fixtures.data("gglib-chats-recorded.json"))

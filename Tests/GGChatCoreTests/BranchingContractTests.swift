@@ -3,11 +3,11 @@ import XCTest
 @testable import GGChatCore
 
 /// Replays the branching cases gglib records (`contracts/chats/branching.json`
-/// there, copied here byte for byte as `gglib-chats-branching.json` from the
-/// gglib pull request #1375, the one that adds the rules) against
-/// ``BranchRules``: every change's plan or refusal, whether its chat ends in a
-/// question, and every family's branch points. A rule this build holds and
-/// gglib does not fails here.
+/// there, copied here byte for byte as `gglib-chats-branching.json`, from the
+/// gglib `scripts/gglib_files.txt` names; gglib pull request #1375 added the
+/// rules) against ``BranchRules``: every change's plan or refusal, whether its
+/// chat ends in a question, and every family's branch points. A rule this
+/// build holds and gglib does not fails here.
 final class BranchingContractTests: XCTestCase {
     private struct Recorded: Decodable {
         let plans: [PlanCase]

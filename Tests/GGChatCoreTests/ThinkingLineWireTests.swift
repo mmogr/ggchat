@@ -7,9 +7,10 @@ import XCTest
 /// `{"line": "…"}`, between the numbered frames (gglib's `docs/remote.md`,
 /// the paragraph that begins "A run's events are read at").
 ///
-/// The two recordings are gglib's own, at 24baf057 (mmogr/gglib#2251),
-/// copied byte for byte: `gglib-thinking-stream.sse` is
-/// `contracts/runs/thinking_stream.txt`, an agent run's frames, and
+/// The two recordings are gglib's own (mmogr/gglib#2251), copied byte for
+/// byte from the gglib `scripts/gglib_files.txt` names:
+/// `gglib-thinking-stream.sse` is `contracts/runs/thinking_stream.txt`, an
+/// agent run's frames, and
 /// `gglib-thinking-stream-chat.sse` is `contracts/runs/thinking_stream_chat.txt`,
 /// a plain chat run's chunks. gglib's `gglib-proxy/src/runs/sse_tests.rs`
 /// writes both with the serializer a run's events route uses, from the line

@@ -4,9 +4,9 @@ import XCTest
 
 /// Holds the words this app says gglib's states in to gglib's own. The file
 /// is gglib's, `contracts/vocabulary/words.json`, copied here byte for byte
-/// as `gglib-vocabulary-words.json` from gglib's main at ee456712. The file,
-/// not this build, says what is right: a failure here is fixed in
-/// `GGLibWords`, or in the file on both sides at once.
+/// as `gglib-vocabulary-words.json`, from the gglib `scripts/gglib_files.txt`
+/// names. The file, not this build, says what is right: a failure here is
+/// fixed in `GGLibWords`, or in the file on both sides at once.
 final class VocabularyContractTests: XCTestCase {
     /// One group of the file, as each state's word by its state.
     private func group(_ name: String) throws -> [String: String] {
