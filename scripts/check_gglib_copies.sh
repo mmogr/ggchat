@@ -121,11 +121,13 @@ tree() {
 }
 tree "$T/pristine"
 
-# Runs one of the tree's scripts against the made-up gglib, with no token.
+# Runs one of the tree's scripts against the made-up gglib, with GH_TOKEN
+# set to TOKEN when TOKEN is set, and with no token otherwise.
 run() {
-    local dir=$1 script=$2
+    local dir=$1 script=$2 token=()
     shift 2
-    env -u GH_TOKEN -u GITHUB_TOKEN \
+    [ -z "$TOKEN" ] || token=("GH_TOKEN=$TOKEN")
+    env -u GH_TOKEN -u GITHUB_TOKEN ${token[@]+"${token[@]}"} \
         GGLIB_RAW_URL="${RAW:-file://$GGLIB/raw}" \
         GGLIB_API_URL="file://$GGLIB/api" \
         GGLIB_RELEASES_URL="file://$GGLIB/releases" \
@@ -162,6 +164,7 @@ fresh() {
     rm -rf "$GGLIB"
     cp -R "$PRISTINE_GGLIB" "$GGLIB"
     RAW=
+    TOKEN=
 }
 
 # C1: every copy as the list has it passes the check.
@@ -249,6 +252,23 @@ refuses "T6 (unknown status)" "$T/tree" pin_gglib.sh "gglib-in.json" 1.1.0
 fresh
 put "$GGLIB/api/repos/mmogr/gglib/compare/$OUT...v1.1.0" "<html>rate limited</html>"
 refuses "T6 (not JSON)" "$T/tree" pin_gglib.sh "gglib-out.json" 1.1.0
+
+# With a token, as the Update gglib workflow runs it, the take asks the
+# same and settles the same, and prints the token nowhere, taken or not.
+fresh
+TOKEN=ggchat-self-test-token
+if ! run "$T/tree" pin_gglib.sh 1.1.0; then
+    fail "token: the take with a token refused v1.1.0: $(cat "$T/err")"
+else
+    holds "$T/tree" gglib-in.json "in at 1.1.0" "T3 (token)"
+    holds "$T/tree" gglib-out.json "out at its commit" "T2 (token)"
+fi
+! grep -qF "$TOKEN" "$T/out" "$T/err" || fail "token: the take printed the token"
+fresh
+TOKEN=ggchat-self-test-token
+rm "$GGLIB/api/repos/mmogr/gglib/compare/$IN...v1.1.0"
+refuses "T6 (token, no answer)" "$T/tree" pin_gglib.sh "gglib-in.json" 1.1.0
+! grep -qF "$TOKEN" "$T/out" "$T/err" || fail "token: the refused take printed the token"
 
 # L2, L3, L4, L5, for the check and for the take.
 for script in check_gglib_take.sh pin_gglib.sh; do
