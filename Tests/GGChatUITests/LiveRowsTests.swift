@@ -25,20 +25,25 @@ final class LiveRowsTests: XCTestCase {
         rows.map { "\($0.id) \($0.text) | \($0.state) | \($0.detail ?? "-")" }
     }
 
-    private static let read = "0 Read File: Cargo.lock | running | -"
-    private static let readDone = "0 Read File: Cargo.lock | done | 3ms"
-    private static let list = "1 List Dir | running | -"
-    private static let plot = "2 Plot Chart: build times | running | -"
-    private static let plotDone = "2 Plot Chart: build times | done | 40ms"
-    private static let search = "3 Tavily Search: cargo lock v4 | running | -"
-    private static let searchFailed = "3 Tavily Search: cargo lock v4 | failed | failed"
+    // The recorded run thinks before its first call, so its thinking is the
+    // first row, and the calls' rows come after it.
+    private static let thinking = "0 Thinking | running | -"
+    private static let thought = "0 Thought | done | -"
+    private static let read = "1 Read File: Cargo.lock | running | -"
+    private static let readDone = "1 Read File: Cargo.lock | done | 3ms"
+    private static let list = "2 List Dir | running | -"
+    private static let plot = "3 Plot Chart: build times | running | -"
+    private static let plotDone = "3 Plot Chart: build times | done | 40ms"
+    private static let search = "4 Tavily Search: cargo lock v4 | running | -"
+    private static let searchFailed = "4 Tavily Search: cargo lock v4 | failed | failed"
 
     /// What the reply shows after each of the recorded run's frames.
     private static let after: [[String]] = [
-        [], [], [], [read], [readDone], [readDone], [readDone, list], [readDone, list, plot],
-        [readDone, list, plotDone], [readDone, list, plotDone, search], [readDone, list, plotDone, searchFailed],
-        [readDone, list, plotDone, searchFailed], [readDone, list, plotDone, searchFailed],
-        [readDone, list, plotDone, searchFailed], [readDone, list, plotDone, searchFailed],
+        [], [thinking], [thinking], [thought, read], [thought, readDone], [thought, readDone],
+        [thought, readDone, list], [thought, readDone, list, plot], [thought, readDone, list, plotDone],
+        [thought, readDone, list, plotDone, search], [thought, readDone, list, plotDone, searchFailed],
+        [thought, readDone, list, plotDone, searchFailed], [thought, readDone, list, plotDone, searchFailed],
+        [thought, readDone, list, plotDone, searchFailed], [thought, readDone, list, plotDone, searchFailed],
     ]
 
     /// Read frame by frame, as both doors apply a frame, each call's row
@@ -55,13 +60,13 @@ final class LiveRowsTests: XCTestCase {
         for (index, (frame, shown)) in zip(frames, Self.after).enumerated() {
             for event in frame {
                 model.apply(event, to: kept)
-                turn.apply(event)
+                turn.apply(event, at: .distantPast)
             }
             XCTAssertEqual(Self.shown(kept.rows), shown, "a reply kept here, after frame \(index + 1)")
             XCTAssertEqual(Self.shown(turn.rows), shown, "a turn on the Mac's chat, after frame \(index + 1)")
         }
-        XCTAssertEqual(kept.rows.map(\.callID), ["c1", "c2", "c3", "c4"])
-        XCTAssertEqual(turn.rows.map(\.callID), ["c1", "c2", "c3", "c4"])
+        XCTAssertEqual(kept.rows.map(\.callID), [nil, "c1", "c2", "c3", "c4"])
+        XCTAssertEqual(turn.rows.map(\.callID), [nil, "c1", "c2", "c3", "c4"])
         XCTAssertEqual(
             kept.tools,
             ["Read File: Cargo.lock", "List Dir", "Plot Chart: build times", "Tavily Search: cargo lock v4"])
@@ -80,7 +85,7 @@ final class LiveRowsTests: XCTestCase {
         func take(_ events: ChatEvent...) {
             for event in events {
                 model.apply(event, to: kept)
-                turn.apply(event)
+                turn.apply(event, at: .distantPast)
             }
         }
         func shows(_ shown: [String], line: UInt = #line) {
@@ -110,12 +115,12 @@ final class LiveRowsTests: XCTestCase {
     /// then settles that row.
     func testACallBeingWrittenBecomesItsCallsRowInPlace() {
         var rows = LiveRows()
-        rows.take(.tool("Writing Generate Image\u{2026} 512 tokens", writing: true))
+        rows.take(.tool("Writing Generate Image\u{2026} 512 tokens", writing: true), at: .distantPast)
         XCTAssertEqual(Self.shown(rows.rows), ["0 Writing Generate Image\u{2026} 512 tokens | running | -"])
-        rows.take(.tool("Generate Image: a fox"))
-        rows.take(.toolCalled(ToolExchange(callID: "d", name: "draw", arguments: "{}")))
-        rows.take(.toolEnded("d"))
-        rows.take(.toolAnswered(callID: "d", text: "Drew 1 image", failed: false, duration: "76.0s"))
+        rows.take(.tool("Generate Image: a fox"), at: .distantPast)
+        rows.take(.toolCalled(ToolExchange(callID: "d", name: "draw", arguments: "{}")), at: .distantPast)
+        rows.take(.toolEnded("d"), at: .distantPast)
+        rows.take(.toolAnswered(callID: "d", text: "Drew 1 image", failed: false, duration: "76.0s"), at: .distantPast)
         XCTAssertEqual(Self.shown(rows.rows), ["0 Generate Image: a fox | done | 76.0s"])
     }
 
@@ -159,11 +164,11 @@ final class LiveRowsTests: XCTestCase {
     /// each, in order.
     func testAMacsReplyDrawsItsRowsAsTheOneList() {
         let reply = HubLiveReply(providerID: UUID(), chatID: 12, runID: "r", question: nil)
-        reply.apply(.tool("Read File: Cargo.lock"))
-        reply.apply(.toolCalled(ToolExchange(callID: "c1", name: "read", arguments: "{}")))
-        reply.apply(.toolEnded("c1"))
-        reply.apply(.toolAnswered(callID: "c1", text: "version = 3", failed: false, duration: "3ms"))
-        reply.apply(.tool("List Dir"))
+        reply.apply(.tool("Read File: Cargo.lock"), at: .distantPast)
+        reply.apply(.toolCalled(ToolExchange(callID: "c1", name: "read", arguments: "{}")), at: .distantPast)
+        reply.apply(.toolEnded("c1"), at: .distantPast)
+        reply.apply(.toolAnswered(callID: "c1", text: "version = 3", failed: false, duration: "3ms"), at: .distantPast)
+        reply.apply(.tool("List Dir"), at: .distantPast)
         XCTAssertEqual(list(in: HubLiveReplyRows(reply: reply, rows: .read([])).body), reply.rows)
         let drawn = Mirror(reflecting: LiveRowsView(rows: reply.rows).body).children.first { $0.label == "data" }
         XCTAssertEqual(drawn?.value as? [LiveRow], reply.rows)

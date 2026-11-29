@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Every stream that is not cancelled ends with exactly one of `.ended`,
 /// `.notFound`, `.refused` and `.dropped`, after any number of `.frame`s
-/// with any number of `.preview`s among them.
+/// with any number of `.preview`s and `.thinking`s among them.
 public enum RunEvent: Sendable, Equatable {
     /// One event of the run, numbered `seq`, and what it means for the reply.
     /// A frame is applied whole, and the cursor moves to its `seq` with it, so
@@ -14,6 +14,12 @@ public enum RunEvent: Sendable, Equatable {
     /// the run's numbered events: it has no `seq`, moves no cursor, and is
     /// shown and never kept.
     case preview(PreviewFrame)
+    /// What the model is thinking, in one line, as gglib wrote it: the
+    /// opening sentence of its newest paragraph of thinking. Not one of the
+    /// run's numbered events: it has no `seq`, moves no cursor, and is shown
+    /// and never kept. No event says it is over; the frame that starts
+    /// answer text or a tool call, and the run's end, are what end it.
+    case thinking(String)
     /// The run ended, and this is its last report.
     case ended(RunInfo)
     /// The hub does not have this run: it never did, it has dropped it, or it

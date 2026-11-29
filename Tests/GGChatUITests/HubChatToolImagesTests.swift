@@ -22,11 +22,11 @@ final class HubChatToolImagesTests: XCTestCase {
     func testAToolsImagesJoinTheReplyInOrderAcrossToolCalls() {
         let reply = reply()
         let (first, second, third) = (ref("a1"), ref("b2"), ref("c3"))
-        reply.apply(.tool("Plot Chart: build times"))
-        reply.apply(.images([first], callID: "c1"))
-        reply.apply(.tool("Plot Chart: test times"))
-        reply.apply(.images([second, third], callID: "c2"))
-        reply.apply(.delta("Two charts."))
+        reply.apply(.tool("Plot Chart: build times"), at: .distantPast)
+        reply.apply(.images([first], callID: "c1"), at: .distantPast)
+        reply.apply(.tool("Plot Chart: test times"), at: .distantPast)
+        reply.apply(.images([second, third], callID: "c2"), at: .distantPast)
+        reply.apply(.delta("Two charts."), at: .distantPast)
         XCTAssertEqual(reply.made, [first, second, third])
         XCTAssertEqual(reply.tools, ["Plot Chart: build times", "Plot Chart: test times"])
         XCTAssertEqual(reply.content, "Two charts.")
@@ -48,9 +48,9 @@ final class HubChatToolImagesTests: XCTestCase {
     func testTheImagesAToolMadeAreDrawnAsTheMacs() {
         let reply = reply()
         XCTAssertNil(strip(in: HubLiveReplyRows(reply: reply, rows: .read([])).body), "a strip with nothing in it")
-        reply.apply(.images([ref("a1")], callID: "c1"))
+        reply.apply(.images([ref("a1")], callID: "c1"), at: .distantPast)
         for words in ["", "A chart."] {
-            reply.apply(.delta(words))
+            reply.apply(.delta(words), at: .distantPast)
             let drawn = strip(in: HubLiveReplyRows(reply: reply, rows: .read([])).body)
             XCTAssertEqual(drawn?.images, [ref("a1")], "with the words \"\(words)\"")
             XCTAssertEqual(drawn?.fromHub, true, "the images were read from this phone's store")
@@ -81,8 +81,8 @@ final class HubChatToolImagesTests: XCTestCase {
         XCTAssertEqual(order(.assistant), ["MarkdownBlocksView", "MessageImages"])
         XCTAssertEqual(order(.user), ["MessageImages", "MarkdownBlocksView"])
         let live = reply()
-        live.apply(.images([ref("a1")], callID: "c1"))
-        live.apply(.delta("Words."))
+        live.apply(.images([ref("a1")], callID: "c1"), at: .distantPast)
+        live.apply(.delta("Words."), at: .distantPast)
         XCTAssertEqual(drawn(names, in: HubLiveReplyRows(reply: live, rows: .read([])).body), order(.assistant))
     }
 }

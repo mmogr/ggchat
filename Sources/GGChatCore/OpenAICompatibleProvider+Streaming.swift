@@ -96,6 +96,8 @@ extension OpenAICompatibleProvider {
                 events.append(.delta(text))
                 reply.passedTextOrReasoning = true
             }
+            // Only that a call came, for what it ends (`ChatEvent.toolCallPiece`).
+            if let delta = choice.delta, delta.toolCallPieces > 0 { events.append(.toolCallPiece) }
             if let reason = choice.finishReason { reply.finishReason = reason }
         }
         // A run has no `.finished` to carry the counts, so they are passed on

@@ -38,11 +38,11 @@ public final class HubLiveReply {
     var progress: PromptProgress?
     /// A row for each tool the reply called, with whether it runs, is done
     /// or failed, and for one the model is still writing until that call's
-    /// own line (`LiveRows`), in the order they came. The reply's view
-    /// draws these.
+    /// own line, and one for each stretch of its thinking (`LiveRows`), in
+    /// the order they came. The reply's view draws these.
     var rows: [LiveRow] { liveRows.rows }
     var liveRows = LiveRows()
-    /// The rows' text, in order.
+    /// The tool rows' text, in order.
     public var tools: [String] { liveRows.lines }
     /// The images the reply's tools made, in order, by reference: each is
     /// read from the Mac by id as it is drawn, into memory like the chat's
@@ -125,10 +125,11 @@ public final class HubLiveReply {
     /// they made are drawn, with how far a tool at work has got and what the
     /// reply waits for (`ToolWork`), and what a finished call counted is
     /// kept, the last one over any before it; the run's last report says how
-    /// it ended.
-    func apply(_ event: ChatEvent) {
+    /// it ended. `time` is when it was read, which a stretch of thinking is
+    /// timed by (`LiveRows`).
+    func apply(_ event: ChatEvent, at time: Date) {
         work.apply(event)
-        liveRows.take(event)
+        liveRows.take(event, at: time)
         progress = event.promptProgress
         switch event {
         case .delta(let text): content += text
@@ -137,7 +138,8 @@ public final class HubLiveReply {
         case .usage(let counted, let reason):
             usage = counted
             finishReason = reason
-        case .progress, .error, .finished, .tool, .toolCalled, .toolEnded, .toolAnswered, .toolProgress, .waiting:
+        case .progress, .error, .finished, .tool, .toolCallPiece, .toolCalled, .toolEnded, .toolAnswered,
+            .toolProgress, .waiting:
             break
         }
     }

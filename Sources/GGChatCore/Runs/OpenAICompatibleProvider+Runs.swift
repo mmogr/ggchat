@@ -85,6 +85,8 @@ extension OpenAICompatibleProvider: RunProvider {
     /// A `preview` is read by its name, ahead of the numbering: it is not
     /// one of the run's numbered events, and whatever id came with it or
     /// before it, it moves no cursor. One that does not read is passed over.
+    /// A `thinking`, the model's thinking in one line, is read the same way,
+    /// and passed on as gglib wrote it.
     private func readRun(
         _ id: String, after: UInt32, as frames: RunFrames, into continuation: AsyncStream<RunEvent>.Continuation
     ) async -> RunEvent? {
@@ -104,6 +106,12 @@ extension OpenAICompatibleProvider: RunProvider {
                 if event.event == "preview" {
                     if let frame = try? JSONDecoder().decode(PreviewFrame.self, from: Data(event.data.utf8)) {
                         continuation.yield(.preview(frame))
+                    }
+                    continue
+                }
+                if event.event == "thinking" {
+                    if let thinking = try? JSONDecoder().decode(ThinkingLine.self, from: Data(event.data.utf8)) {
+                        continuation.yield(.thinking(thinking.line))
                     }
                     continue
                 }
@@ -152,4 +160,11 @@ extension OpenAICompatibleProvider: RunProvider {
         case .server, .stream, .transport, .invalidResponse: .dropped(error)
         }
     }
+}
+
+/// gglib's `event: thinking`, `{"line": "…"}`: what the model is thinking,
+/// in one line, the opening sentence of its newest paragraph of thinking,
+/// word for word. Shown and never kept; nothing is decided from it.
+private struct ThinkingLine: Decodable {
+    let line: String
 }

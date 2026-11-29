@@ -26,6 +26,9 @@ final class RunHub: URLProtocol, @unchecked Sendable {
         /// What is sent after the event numbered so, as written: a side
         /// event with a name and no `id:` line, or anything else.
         var beside: [Int: String] = [:]
+        /// A whole events body as recorded, sent as it is in place of the
+        /// frames, the report and anything beside them.
+        var recorded: Data?
     }
 
     private static let scripts = Mutex<[String: Script]>([:])
@@ -55,6 +58,7 @@ final class RunHub: URLProtocol, @unchecked Sendable {
 
     /// The whole events body for a read after `after`.
     static func eventsBody(_ script: Script, after: Int) -> Data {
+        if let recorded = script.recorded { return recorded }
         var text = ""
         for (index, frame) in script.frames.enumerated() where script.ignoresAfter || index + 1 > after {
             text += "id: \(index + 1)\ndata: \(frame)\n\n"

@@ -48,18 +48,18 @@ final class PromptReadingTests: XCTestCase {
     func testAMacsReplyIsReadingItsPromptUntilSomethingElseArrivesOrItsRunEnds() {
         let reply = HubLiveReply(providerID: UUID(), chatID: 12, runID: "r", question: nil)
         XCTAssertNil(reply.promptBeingRead, "reading with no progress")
-        reply.apply(.progress(progress))
+        reply.apply(.progress(progress), at: .distantPast)
         XCTAssertEqual(reply.promptBeingRead, progress)
-        reply.apply(.tool("Read File"))
+        reply.apply(.tool("Read File"), at: .distantPast)
         XCTAssertNil(reply.promptBeingRead, "a full bar outlived the tool the call went on to")
-        reply.apply(.progress(progress))
+        reply.apply(.progress(progress), at: .distantPast)
         XCTAssertEqual(reply.promptBeingRead, progress, "the next call's reading was not shown")
         reply.ended = true
         XCTAssertNil(reply.promptBeingRead, "the bar outlived the run")
 
         let thinking = HubLiveReply(providerID: UUID(), chatID: 12, runID: "r", question: nil)
-        thinking.apply(.reasoning("We"))
-        thinking.apply(.progress(progress))
+        thinking.apply(.reasoning("We"), at: .distantPast)
+        thinking.apply(.progress(progress), at: .distantPast)
         XCTAssertNil(thinking.promptBeingRead, "the bar took the place of the reasoning")
     }
 }

@@ -12,6 +12,10 @@ public enum ChatEvent: Sendable, Equatable {
     /// next tool line, which takes its place. Only a hub's agent run sends
     /// one.
     case tool(String, writing: Bool = false)
+    /// A chunk of the chat route's held a piece of a tool call, its delta's
+    /// `tool_calls`. Nothing of the call is read from it: it says only that
+    /// one came, which ends a stretch of thinking.
+    case toolCallPiece
     /// A tool the reply called, by its call's id, with its name, what the
     /// model gave it and the MCP server it is one of when the run says, to
     /// keep with the reply and draw under it. Sent after the call's line.

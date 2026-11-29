@@ -26,6 +26,9 @@ extension AppModel {
             // not being read is finished through here too, beside another.
             if liveReplies[live.conversationID] === live { liveReplies[live.conversationID] = nil }
         }
+        // Nothing of the rows is kept, and none still counts once the reply
+        // has ended, however it ended.
+        live.liveRows.end()
         guard var conversation = conversations.first(where: { $0.id == live.conversationID }) else { return }
         let stamp = now()
         // A stop or a background is not a failure, however the provider put

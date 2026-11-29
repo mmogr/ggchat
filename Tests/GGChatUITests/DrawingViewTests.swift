@@ -52,23 +52,24 @@ final class DrawingViewTests: XCTestCase {
         let reply = HubLiveReply(providerID: UUID(), chatID: 12, runID: "r", question: nil)
         func rows() -> [String] { drawn(names, in: HubLiveReplyRows(reply: reply, rows: .read([])).body) }
         XCTAssertEqual(rows(), ["ProgressView"])
-        reply.apply(.progress(PromptProgress(processed: 42, total: 57)))
+        reply.apply(.progress(PromptProgress(processed: 42, total: 57)), at: .distantPast)
         XCTAssertEqual(rows(), ["PromptReading"])
 
-        reply.apply(.waiting(RunWait(reason: .imageRender, step: 3, total: 20, position: 1)))
+        reply.apply(.waiting(RunWait(reason: .imageRender, step: 3, total: 20, position: 1)), at: .distantPast)
         XCTAssertEqual(rows(), ["MarkdownBlocksView", "ToolWorkView"])
-        reply.apply(.tool("Generate Image"))
+        reply.apply(.tool("Generate Image"), at: .distantPast)
         XCTAssertEqual(rows(), ["ProgressView"])
-        reply.apply(.toolProgress(Self.step))
+        reply.apply(.toolProgress(Self.step), at: .distantPast)
         XCTAssertEqual(rows(), ["MarkdownBlocksView", "ToolWorkView"])
-        reply.apply(.toolEnded("c1"))
+        reply.apply(.toolEnded("c1"), at: .distantPast)
         XCTAssertEqual(rows(), ["ProgressView"])
 
-        reply.apply(.delta("Here it comes."))
-        reply.apply(.toolProgress(Self.step))
+        reply.apply(.delta("Here it comes."), at: .distantPast)
+        reply.apply(.toolProgress(Self.step), at: .distantPast)
         XCTAssertEqual(rows(), ["MarkdownBlocksView", "ToolWorkView"])
-        reply.apply(.toolEnded("c1"))
-        reply.apply(.images([ImageRef(id: "a1", mime: ImageRef.png, width: 8, height: 8)], callID: "c1"))
+        reply.apply(.toolEnded("c1"), at: .distantPast)
+        reply.apply(
+            .images([ImageRef(id: "a1", mime: ImageRef.png, width: 8, height: 8)], callID: "c1"), at: .distantPast)
         XCTAssertEqual(rows(), ["MarkdownBlocksView", "MessageImages"])
     }
 

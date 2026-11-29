@@ -4,7 +4,8 @@ import SwiftUI
 /// The reply a Mac is writing to its chat open, under the chat's rows: the
 /// question this phone sent, with its images, until the rows read from the
 /// Mac hold it, then the reply as it arrives, a row for each tool it calls
-/// that says whether it runs, is done or failed (`LiveRowsView`),
+/// that says whether it runs, is done or failed, and one for each stretch of
+/// its thinking (`LiveRowsView`), under the Thinking disclosure,
 /// how far a picture being drawn has got with the latest look at it, and
 /// under the reply's text the images its tools made, as the Mac's own page
 /// draws them.

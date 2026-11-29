@@ -73,7 +73,8 @@ extension AppModel {
 
     /// Reads the run's events after the reply's cursor, each frame applied
     /// whole and never twice, then ends the reply as the run ended. A look
-    /// at a picture being drawn is shown and moves no cursor.
+    /// at a picture being drawn, and gglib's line of what the model is
+    /// thinking, are shown and move no cursor.
     func readTurn(_ reply: HubLiveReply, on hub: any HubChatsProvider, _ config: ProviderConfig) async {
         var end: RunEvent?
         var readAny = false
@@ -82,12 +83,16 @@ extension AppModel {
                 reply.work.show(frame)
                 continue
             }
+            if case .thinking(let line) = event {
+                reply.liveRows.say(line)
+                continue
+            }
             guard case .frame(let seq, let events) = event else {
                 end = event
                 continue
             }
             guard seq > reply.cursor else { continue }
-            for chat in events { reply.apply(chat) }
+            for chat in events { reply.apply(chat, at: now()) }
             reply.cursor = seq
             readAny = true
         }

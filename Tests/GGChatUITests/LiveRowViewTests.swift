@@ -115,4 +115,50 @@ final class LiveRowViewTests: XCTestCase {
                 ["Read File: Cargo.lock failed.", ""],
             ])
     }
+
+    private static let began = Date(timeIntervalSince1970: 1_700_000_000)
+
+    private static func thinking(_ text: String, _ state: LiveRow.State, _ detail: String? = nil) -> LiveRow {
+        LiveRow(
+            id: 0, kind: .thinking, text: text, state: state, detail: detail, began: began,
+            lastThought: began + 3)
+    }
+
+    /// A thinking row is drawn as a tool row is, one line of its mark, its
+    /// text and its detail: while it runs a brain, the plain word or
+    /// gglib's line, and a count of whole seconds from its first thinking
+    /// text; once over a tick, "Thought" and how long it thought. Its mark
+    /// is not a tool's that runs, so neither is told by colour alone.
+    func testAThinkingRowIsOneLineOfItsMarkItsWordsAndItsTime() {
+        let rows = [
+            Self.thinking(LiveRow.thinkingWord, .running), Self.thinking("Let me check the cache key.", .running),
+            Self.thinking(LiveRow.thoughtWord, .done, "3s"),
+        ]
+        let drawn = rows.map(Self.drawn)
+        XCTAssertEqual(drawn.map(\.lineLimit), [.some(1), .some(1), .some(1)])
+        XCTAssertEqual(drawn.map(\.marks), [["brain"], ["brain"], ["checkmark.circle"]])
+        XCTAssertNotEqual(LiveRowView.thinkingSymbol, LiveRowView.mark(for: .running))
+        XCTAssertEqual(drawn.map(\.words), [["Thinking"], ["Let me check the cache key."], ["Thought", "3s"]])
+        let counts = rows.map { row in
+            Self.all(in: LiveRowView(row: row).body).compactMap { ($0 as? ThinkingTime)?.since }
+        }
+        XCTAssertEqual(counts, [[Self.began], [Self.began], []], "the count is not the running row's alone")
+        XCTAssertEqual(LiveRowView.identifier(for: .thinking), "live-thinking-row")
+    }
+
+    /// VoiceOver hears a thinking row in words: thinking, with gglib's line
+    /// when there is one, and never the count, which would be heard again
+    /// every second; once over, that it thought, and for how long.
+    func testVoiceOverHearsAThinkingRowInWordsAndNeverItsCount() {
+        let heard = [
+            Self.thinking(LiveRow.thinkingWord, .running), Self.thinking("Let me check the cache key.", .running),
+            Self.thinking(LiveRow.thoughtWord, .done, "3s"),
+        ].map { row in
+            let drawn = Self.drawn(row)
+            return drawn.label + drawn.value
+        }
+        XCTAssertEqual(
+            heard,
+            [["Thinking.", ""], ["Thinking: Let me check the cache key.", ""], ["Thought.", "3 seconds"]])
+    }
 }
