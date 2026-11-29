@@ -6,7 +6,9 @@
 // types by `RunsWireTests`, so a change on either side shows there.
 //
 // An optional field decodes to `nil` whether the key is absent or `null`, and
-// is left out when encoded, as gglib leaves it out.
+// is left out when encoded, as gglib leaves it out. `can_wrap_up` is a flag
+// gglib writes only when true: absent, `null` and `false` all read false,
+// and false is left out when encoded.
 
 /// What a run produces.
 public enum RunKind: String, Codable, Sendable, Equatable {
@@ -97,11 +99,16 @@ public struct RunInfo: Codable, Sendable, Equatable, Identifiable {
     /// from every gglib before a chat run could carry tools: nil reads as
     /// `.openai`.
     public let frames: RunFrames?
+    /// Whether a press of "Wrap up thinking" can work on the run at all
+    /// (`RunProvider.wrapUpRun`), fixed when the run is made. It does not
+    /// say whether the model is thinking now. False where gglib leaves it
+    /// out, as a gglib from before the press does.
+    public let canWrapUp: Bool
 
     public init(
         id: String, kind: RunKind, status: RunStatus, model: String? = nil, device: String? = nil,
         createdAtMs: UInt64, finishedAtMs: UInt64? = nil, lastSeq: UInt32, error: RunError? = nil,
-        frames: RunFrames? = nil
+        frames: RunFrames? = nil, canWrapUp: Bool = false
     ) {
         self.id = id
         self.kind = kind
@@ -113,6 +120,7 @@ public struct RunInfo: Codable, Sendable, Equatable, Identifiable {
         self.lastSeq = lastSeq
         self.error = error
         self.frames = frames
+        self.canWrapUp = canWrapUp
     }
 
     enum CodingKeys: String, CodingKey {
@@ -126,6 +134,37 @@ public struct RunInfo: Codable, Sendable, Equatable, Identifiable {
         case lastSeq = "last_seq"
         case error
         case frames
+        case canWrapUp = "can_wrap_up"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        kind = try container.decode(RunKind.self, forKey: .kind)
+        status = try container.decode(RunStatus.self, forKey: .status)
+        model = try container.decodeIfPresent(String.self, forKey: .model)
+        device = try container.decodeIfPresent(String.self, forKey: .device)
+        createdAtMs = try container.decode(UInt64.self, forKey: .createdAtMs)
+        finishedAtMs = try container.decodeIfPresent(UInt64.self, forKey: .finishedAtMs)
+        lastSeq = try container.decode(UInt32.self, forKey: .lastSeq)
+        error = try container.decodeIfPresent(RunError.self, forKey: .error)
+        frames = try container.decodeIfPresent(RunFrames.self, forKey: .frames)
+        canWrapUp = try container.decodeIfPresent(Bool.self, forKey: .canWrapUp) ?? false
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(kind, forKey: .kind)
+        try container.encode(status, forKey: .status)
+        try container.encodeIfPresent(model, forKey: .model)
+        try container.encodeIfPresent(device, forKey: .device)
+        try container.encode(createdAtMs, forKey: .createdAtMs)
+        try container.encodeIfPresent(finishedAtMs, forKey: .finishedAtMs)
+        try container.encode(lastSeq, forKey: .lastSeq)
+        try container.encodeIfPresent(error, forKey: .error)
+        try container.encodeIfPresent(frames, forKey: .frames)
+        if canWrapUp { try container.encode(true, forKey: .canWrapUp) }
     }
 }
 

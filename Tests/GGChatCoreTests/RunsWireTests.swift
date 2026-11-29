@@ -43,12 +43,44 @@ final class RunsWireTests: XCTestCase {
         XCTAssertEqual(run, want)
     }
 
-    /// An agent run says its frames are written as an agent's events.
+    /// An agent run says its frames are written as an agent's events, and
+    /// that its thinking can be wrapped up.
     func testInProgressRunCarriesModelDeviceAndSeq() throws {
         let want = RunInfo(
             id: "run-busy-02", kind: .agent, status: .inProgress, model: "qwen3-8b", device: "phone-7c2e",
-            createdAtMs: Self.created, lastSeq: 42, frames: .agent)
+            createdAtMs: Self.created, lastSeq: 42, frames: .agent, canWrapUp: true)
         XCTAssertEqual(try recorded().inProgress, want)
+    }
+
+    /// Only the recorded run gglib marks `"can_wrap_up": true` can be
+    /// wrapped up. The four that leave the key out read false, and so do the
+    /// list's: its first run says true and its second false.
+    func testOnlyTheRunMarkedSoCanBeWrappedUpAndAnAbsentKeyReadsFalse() throws {
+        let body = try recorded()
+        let runs = [body.queued, body.inProgress, body.completed, body.failed, body.cancelled]
+        XCTAssertEqual(runs.map(\.canWrapUp), [false, true, false, false, false])
+        XCTAssertEqual(body.list.runs.map(\.canWrapUp), [true, false])
+    }
+
+    /// The key is written only when true, as gglib writes it, and a run that
+    /// says false outright, or null, reads false: gglib never writes either.
+    func testCanWrapUpIsWrittenOnlyWhenTrueAndFalseOrNullReadsFalse() throws {
+        func keys(_ run: RunInfo) throws -> [String] {
+            try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(run)) as? [String: Any]).keys.sorted()
+        }
+        let plain = RunInfo(id: "r", kind: .agent, status: .inProgress, createdAtMs: 1, lastSeq: 0)
+        XCTAssertFalse(try keys(plain).contains("can_wrap_up"))
+        let able = RunInfo(id: "r", kind: .agent, status: .inProgress, createdAtMs: 1, lastSeq: 0, canWrapUp: true)
+        XCTAssertTrue(try keys(able).contains("can_wrap_up"))
+        XCTAssertEqual(try JSONDecoder().decode(RunInfo.self, from: JSONEncoder().encode(able)), able)
+        for said in ["false", "null"] {
+            let json =
+                #"{"id":"r","kind":"agent","status":"in_progress","created_at_ms":1,"last_seq":0,"#
+                + #""can_wrap_up":\#(said)}"#
+            let run = try JSONDecoder().decode(RunInfo.self, from: Data(json.utf8))
+            XCTAssertEqual(run, plain, said)
+            XCTAssertFalse(try keys(run).contains("can_wrap_up"), said)
+        }
     }
 
     func testCompletedRunCarriesItsFinishTime() throws {
