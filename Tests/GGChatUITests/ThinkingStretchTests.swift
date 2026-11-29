@@ -99,9 +99,26 @@ final class ThinkingStretchTests: XCTestCase {
         take(Self.thought(" More."), into: &whole, after: 3.9)
         whole.end()
         XCTAssertEqual(whole.rows.first?.detail, "3s", "the time was not cut to whole seconds")
+        XCTAssertEqual([0.4, 1, 59.99, -2].map(LiveRow.timeShown), ["0s", "1s", "59s", "0s"])
+        XCTAssertEqual([1, 2.5].map(LiveRow.timeSpoken), ["1 second", "2 seconds"])
+    }
+
+    /// From a minute on the time is in minutes and seconds, the seconds in
+    /// two digits, on the row that counts as on the one that has settled,
+    /// and VoiceOver hears it in the same parts. There are no hours.
+    func testATimeOfAMinuteOrMoreIsInMinutesAndSeconds() {
         XCTAssertEqual(
-            [0.4, 1, 59.99, 61, -2].map(LiveRow.seconds), ["0s", "1s", "59s", "61s", "0s"])
-        XCTAssertEqual([1, 2.5].map(LiveRow.spokenSeconds), ["1 second", "2 seconds"])
+            [60, 61, 184.7, 600, 3_725].map(LiveRow.timeShown), ["1m 00s", "1m 01s", "3m 04s", "10m 00s", "62m 05s"])
+        XCTAssertEqual(
+            [60, 61, 120, 184.7, 3_725].map(LiveRow.timeSpoken),
+            ["1 minute", "1 minute 1 second", "2 minutes", "3 minutes 4 seconds", "62 minutes 5 seconds"])
+
+        var rows = LiveRows()
+        take(Self.thought("First."), into: &rows)
+        take(Self.thought(" More."), into: &rows, after: 184)
+        take(Rows.answer, into: &rows, after: 190)
+        XCTAssertEqual(rows.rows.first?.detail, "3m 04s")
+        XCTAssertEqual(rows.rows.first?.spokenTime, "3 minutes 4 seconds")
     }
 
     /// While a stretch runs its row holds when its first thinking text came,

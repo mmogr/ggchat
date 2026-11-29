@@ -777,7 +777,8 @@ Each claim names the test, or the gate, that keeps it true.
   stretch of its thinking is a row of the same list, drawn as a tool row
   is: a mark, one line, and the time after it. The row comes with the
   stretch's first thinking text, with a brain for its mark, says
-  "Thinking", and counts up the whole seconds since. Where gglib sends it,
+  "Thinking", and counts up the whole seconds since, as "12s", and from a
+  minute on the minutes and seconds, as "3m 04s". Where gglib sends it,
   the line is gglib's: `event: thinking`, `{"line": "…"}`, the opening
   sentence of the model's newest paragraph of thinking, word for word,
   which takes the word's place, and each new line the last one's, in
@@ -792,7 +793,8 @@ Each claim names the test, or the gate, that keeps it true.
   a model call's counts end nothing. The row then settles in place,
   never taken out and put back: a tick, "Thought", and how long the model
   thought, from the first thinking text to the last, in whole seconds, as
-  "3s". Thinking after that is a new row below. A line that comes while no
+  "3s", or in minutes and seconds, as "3m 04s"; there are no hours.
+  Thinking after that is a new row below. A line that comes while no
   stretch runs is dropped, and a line with no text is none. The time is
   this device's own, handed to the list with each event, so a reply joined
   partway counts from when this device first read its thinking. Where no
@@ -800,8 +802,8 @@ Each claim names the test, or the gate, that keeps it true.
   that is not gglib, and from a gglib older than the event, the row says
   "Thinking" and the time; nothing here makes a line from the thinking
   text. VoiceOver hears "Thinking.", or "Thinking:" and the line, then
-  "Thought." and how long, as "3 seconds", and never the count as it
-  runs. The Thinking disclosure with the whole of the thinking stays above
+  "Thought." and how long, as "3 seconds" or "3 minutes 4 seconds", and
+  never the count as it runs. The Thinking disclosure with the whole of the thinking stays above
   the list as it was. Nothing of it is kept, so a reopened conversation
   shows no line and no row, and nothing sent to gglib changes: a plain
   chat from this phone stays a plain chat run.
@@ -823,6 +825,7 @@ Each claim names the test, or the gate, that keeps it true.
   <!-- test: ThinkingStretchTests.testALineWithNoStretchRunningIsDropped -->
   <!-- test: ThinkingStretchTests.testALineWithNoTextIsNoLine -->
   <!-- test: ThinkingStretchTests.testTheTimeIsFromTheFirstThinkingTextToTheLastInWholeSeconds -->
+  <!-- test: ThinkingStretchTests.testATimeOfAMinuteOrMoreIsInMinutesAndSeconds -->
   <!-- test: ThinkingStretchTests.testWhileItRunsTheRowHoldsWhenItsThinkingBegan -->
   <!-- test: ThinkingRowDoorTests.testAKeptRunsLineIsShownOnItsRowAndMovesNoCursor -->
   <!-- test: ThinkingRowDoorTests.testAMacsReplyShowsTheLineOnItsRowAndMovesNoCursor -->

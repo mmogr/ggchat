@@ -21,7 +21,8 @@ struct LiveRowsView: View {
 /// the state in words, with how long it took.
 ///
 /// A thinking row that runs counts its time up after its text, in whole
-/// seconds from its first thinking text (`ThinkingTime`). VoiceOver hears
+/// seconds from its first thinking text, and in minutes and seconds from a
+/// minute on (`ThinkingTime`). VoiceOver hears
 /// it as thinking, with its line, and never the count, which would be
 /// heard again every second; once it is over it hears how long it lasted.
 struct LiveRowView: View {
@@ -83,14 +84,15 @@ struct LiveRowView: View {
 }
 
 /// How long a stretch of thinking has gone on, counted up once a second
-/// from `since`, in whole seconds (`LiveRow.seconds`). The view's timeline
+/// from `since`, in whole seconds, and in minutes and seconds from a minute
+/// on (`LiveRow.timeShown`). The view's timeline
 /// is the clock here: the rows it counts from were handed their times.
 struct ThinkingTime: View {
     let since: Date
 
     var body: some View {
         TimelineView(.periodic(from: since, by: 1)) { context in
-            Text(LiveRow.seconds(context.date.timeIntervalSince(since)))
+            Text(LiveRow.timeShown(context.date.timeIntervalSince(since)))
                 .monospacedDigit()
                 .fixedSize()
         }

@@ -46,15 +46,26 @@ struct LiveRow: Equatable, Identifiable {
     /// What a thinking row says once the stretch is over.
     static let thoughtWord = "Thought"
 
-    /// A time as a thinking row shows it, in whole seconds: "3s".
-    static func seconds(_ interval: TimeInterval) -> String {
-        "\(wholeSeconds(interval))s"
+    /// A time as a thinking row shows it, in whole seconds, "3s", and from
+    /// a minute on in minutes and seconds, the seconds in two digits so the
+    /// count keeps its width as it runs: "3m 04s". There are no hours: an
+    /// hour is "60m 00s".
+    static func timeShown(_ interval: TimeInterval) -> String {
+        let whole = wholeSeconds(interval)
+        guard whole >= 60 else { return "\(whole)s" }
+        let seconds = whole % 60
+        return "\(whole / 60)m \(seconds < 10 ? "0" : "")\(seconds)s"
     }
 
-    /// A time as VoiceOver hears it, in whole seconds: "3 seconds".
-    static func spokenSeconds(_ interval: TimeInterval) -> String {
-        let count = wholeSeconds(interval)
-        return count == 1 ? "1 second" : "\(count) seconds"
+    /// A time as VoiceOver hears it, in whole seconds, "3 seconds", and
+    /// from a minute on in minutes and seconds, "3 minutes 4 seconds", the
+    /// seconds left out when there are none: "3 minutes".
+    static func timeSpoken(_ interval: TimeInterval) -> String {
+        let whole = wholeSeconds(interval)
+        let seconds = whole % 60 == 1 ? "1 second" : "\(whole % 60) seconds"
+        guard whole >= 60 else { return seconds }
+        let minutes = whole / 60 == 1 ? "1 minute" : "\(whole / 60) minutes"
+        return whole.isMultiple(of: 60) ? minutes : "\(minutes) \(seconds)"
     }
 
     private static func wholeSeconds(_ interval: TimeInterval) -> Int {
@@ -83,7 +94,7 @@ struct LiveRow: Equatable, Identifiable {
         guard state == .done else { return nil }
         guard kind == .thinking else { return detail }
         guard let began, let lastThought else { return nil }
-        return Self.spokenSeconds(lastThought.timeIntervalSince(began))
+        return Self.timeSpoken(lastThought.timeIntervalSince(began))
     }
 }
 
@@ -192,7 +203,7 @@ struct LiveRows: Equatable {
         rows[index].state = .done
         rows[index].text = LiveRow.thoughtWord
         if let began = rows[index].began, let last = rows[index].lastThought {
-            rows[index].detail = LiveRow.seconds(last.timeIntervalSince(began))
+            rows[index].detail = LiveRow.timeShown(last.timeIntervalSince(began))
         }
     }
 
