@@ -24,7 +24,8 @@ struct LiveRowsView: View {
 /// seconds from its first thinking text, and in minutes and seconds from a
 /// minute on (`ThinkingTime`). VoiceOver hears
 /// it as thinking, with its line, and never the count, which would be
-/// heard again every second; once it is over it hears how long it lasted.
+/// heard again every second; once it is over it hears how long it lasted,
+/// when that was a second or more.
 struct LiveRowView: View {
     @ScaledMetric(relativeTo: .caption) private var markWidth: CGFloat = 14
     let row: LiveRow

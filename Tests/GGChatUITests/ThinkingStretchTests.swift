@@ -135,10 +135,14 @@ final class ThinkingStretchTests: XCTestCase {
     /// and VoiceOver hears it in the same parts. There are no hours.
     func testATimeOfAMinuteOrMoreIsInMinutesAndSeconds() {
         XCTAssertEqual(
-            [60, 61, 184.7, 600, 3_725].map(LiveRow.timeShown), ["1m 00s", "1m 01s", "3m 04s", "10m 00s", "62m 05s"])
+            [60, 61, 119, 184.7, 600, 3_725].map(LiveRow.timeShown),
+            ["1m 00s", "1m 01s", "1m 59s", "3m 04s", "10m 00s", "62m 05s"])
         XCTAssertEqual(
-            [60, 61, 120, 184.7, 3_725].map(LiveRow.timeSpoken),
-            ["1 minute", "1 minute 1 second", "2 minutes", "3 minutes 4 seconds", "62 minutes 5 seconds"])
+            [60, 61, 119, 120, 184.7, 3_725].map(LiveRow.timeSpoken),
+            [
+                "1 minute", "1 minute 1 second", "1 minute 59 seconds", "2 minutes", "3 minutes 4 seconds",
+                "62 minutes 5 seconds",
+            ])
 
         var rows = LiveRows()
         take(Self.thought("First."), into: &rows)
