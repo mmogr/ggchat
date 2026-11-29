@@ -4,11 +4,26 @@ import XCTest
 
 /// The frames a picture being drawn sends, as gglib records them in
 /// `contracts/runs/tool_progress.json` (copied here byte for byte as
-/// `gglib-tool-progress.json` from gglib's `feat(agent): a tool's own
-/// deadline, and its progress on every door`, which is not merged yet), read
-/// by the agent decoder a hub's run is read with.
+/// `gglib-tool-progress.json`, from the gglib `scripts/gglib_files.txt`
+/// names), read by the agent decoder a hub's run is read with. gglib #1865
+/// took the `image_render` wait ahead of them out of the file; the frame it
+/// recorded until then is kept here, in `renderWaitUntil1865`.
 final class ToolProgressWireTests: XCTestCase {
     private static let call = "call_1"
+
+    /// The `image_render` wait gglib recorded ahead of a picture's frames
+    /// until gglib #1865, which took it out of
+    /// `contracts/runs/tool_progress.json`: the first frame of this fixture's
+    /// copy before gglib 0.39.1's, byte for byte.
+    private static let renderWaitUntil1865 = """
+        {
+            "position": 1,
+            "reason": "image_render",
+            "step": 12,
+            "total": 20,
+            "type": "waiting"
+          }
+        """
 
     private func events(_ line: String) -> [ChatEvent] {
         OpenAICompatibleProvider.agentEvents(SSEEvent(data: line))
@@ -23,9 +38,10 @@ final class ToolProgressWireTests: XCTestCase {
     }
 
     /// A reply that waits behind another picture, then draws one: the wait
-    /// with its step and place, the tool's line and its call, each stage of
-    /// the picture with the counts it reported and no others, and the call's
-    /// end and its answer ahead of the image it made.
+    /// with its step and place, as gglib recorded it until #1865, then the
+    /// recorded frames: the tool's line and its call, each stage of the
+    /// picture with the counts it reported and no others, and the call's end
+    /// and its answer ahead of the image it made.
     func testTheRecordedFramesOfAPictureReadAsItsWaitItsStagesAndItsEnd() throws {
         func stage(
             _ stage: ToolProgress.Stage, pass: Int? = nil, done: Int? = nil, total: Int? = nil, position: Int? = nil
@@ -40,7 +56,7 @@ final class ToolProgressWireTests: XCTestCase {
             id: "8b6df8c11847ada8266bad5b8737f94c208c411a3ebe18e27aad31bfb7eb8767", mime: "image/png", width: 1024,
             height: 1024)
         XCTAssertEqual(
-            try recorded(),
+            [events(Self.renderWaitUntil1865)] + (try recorded()),
             [
                 [.waiting(RunWait(reason: .imageRender, step: 12, total: 20, position: 1))],
                 [.tool("Generate Image"), .toolCalled(DrawnHistoryWireTests.call)],
