@@ -64,6 +64,10 @@ public final class HubLiveReply {
     /// answered or, after a relaunch, as its held run kept it; never asked
     /// for again.
     var canWrapUp = false
+    /// Whether the run said it took a press of "Wrap up thinking": shown on
+    /// the reasoning row while the reply is live, and, like the rest of it,
+    /// never written to this phone. The Mac keeps its own mark on its row.
+    var thinkingWrappedUp = false
     /// The ids the Mac holds the images under, once each was answered by
     /// `POST gglib/attachments`. A turn put again sends them only when it does not.
     @ObservationIgnored var uploaded: [String]?
@@ -145,12 +149,13 @@ public final class HubLiveReply {
         switch event {
         case .delta(let text): content += text
         case .reasoning(let text): reasoning += text
+        case .thinkingWrappedUp: thinkingWrappedUp = true
         case .images(let images, _): made += images
         case .usage(let counted, let reason):
             usage = counted
             finishReason = reason
         case .progress, .error, .finished, .tool, .toolCallPiece, .toolCalled, .toolEnded, .toolAnswered,
-            .toolProgress, .waiting, .thinkingWrappedUp:
+            .toolProgress, .waiting:
             break
         }
     }

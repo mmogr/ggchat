@@ -180,7 +180,9 @@ struct LiveReplyRow: View {
         VStack(alignment: .leading, spacing: 6) {
             RoleLabel(role: .assistant)
             if !live.reasoning.isEmpty {
-                ReasoningRow(text: live.reasoning, isThinking: live.content.isEmpty)
+                ReasoningRow(text: live.reasoning, isThinking: live.content.isEmpty, wrappedUp: live.thinkingWrappedUp)
+            } else if live.thinkingWrappedUp {
+                ThinkingWrappedUpLine()
             }
             LiveRowsView(rows: live.rows, wrapUp: press)
             LiveReplyText(live: live)

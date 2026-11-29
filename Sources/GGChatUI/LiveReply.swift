@@ -48,6 +48,9 @@ public final class LiveReply {
     /// answered or, for a reply read on, as its message kept it; never asked
     /// for again. False for a reply that is not a run.
     var canWrapUp = false
+    /// Whether the run said it took a press of "Wrap up thinking": shown on
+    /// the reasoning row at once, and kept on the reply's message.
+    var thinkingWrappedUp = false
     /// What the last finished model call counted and why it ended, and the
     /// model the reply was asked of. `finish` makes the conversation's
     /// reading of them, and only for a reply that finished.

@@ -144,6 +144,10 @@ public final class MessageRecord {
     /// true, or nil, which reads as no and is what a reply with no such run
     /// writes. Optional, for `failureData`'s reason.
     public var runCanWrapUp: Bool?
+    /// Whether the reply's thinking was wrapped up by a press: true, or nil,
+    /// which reads as no and is what every other turn writes. Optional, for
+    /// `failureData`'s reason.
+    public var thinkingWrappedUp: Bool?
     public var createdAt: Date
     public var order: Int
     public var conversation: ConversationRecord?
@@ -152,7 +156,7 @@ public final class MessageRecord {
         id: UUID, role: String, content: String, reasoning: String?, isPartial: Bool, createdAt: Date, order: Int,
         failureData: Data? = nil, runID: String? = nil, runCursor: Int? = nil, imagesData: Data? = nil,
         originID: UUID? = nil, draws: Bool? = nil, runFrames: String? = nil, exchangesData: Data? = nil,
-        runCanWrapUp: Bool? = nil
+        runCanWrapUp: Bool? = nil, thinkingWrappedUp: Bool? = nil
     ) {
         self.uuid = id
         self.role = role
@@ -168,6 +172,7 @@ public final class MessageRecord {
         self.runFrames = runFrames
         self.exchangesData = exchangesData
         self.runCanWrapUp = runCanWrapUp
+        self.thinkingWrappedUp = thinkingWrappedUp
         self.createdAt = createdAt
         self.order = order
     }

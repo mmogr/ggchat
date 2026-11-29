@@ -182,6 +182,7 @@ extension AppModel {
         switch event {
         case .delta(let text): live.content += text
         case .reasoning(let text): live.reasoning += text
+        case .thinkingWrappedUp: live.thinkingWrappedUp = true
         case .error(let error): live.error = error
         case .usage(let usage, let reason):
             live.usage = usage
@@ -193,7 +194,7 @@ extension AppModel {
             live.made += images.filter { image in !live.made.contains { $0.id == image.id } }
             live.exchanges.take(event)
         case .toolCalled, .toolAnswered: live.exchanges.take(event)
-        case .tool, .toolCallPiece, .progress, .toolProgress, .toolEnded, .waiting, .thinkingWrappedUp: break
+        case .tool, .toolCallPiece, .progress, .toolProgress, .toolEnded, .waiting: break
         }
     }
 

@@ -22,7 +22,11 @@ struct HubLiveReplyRows: View {
         VStack(alignment: .leading, spacing: 6) {
             RoleLabel(role: .assistant)
             if !reply.reasoning.isEmpty {
-                ReasoningRow(text: reply.reasoning, isThinking: reply.content.isEmpty && !reply.ended)
+                ReasoningRow(
+                    text: reply.reasoning, isThinking: reply.content.isEmpty && !reply.ended,
+                    wrappedUp: reply.thinkingWrappedUp)
+            } else if reply.thinkingWrappedUp {
+                ThinkingWrappedUpLine()
             }
             LiveRowsView(rows: reply.rows, wrapUp: press)
             if let progress = reply.promptBeingRead {

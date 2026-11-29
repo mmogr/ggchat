@@ -26,6 +26,10 @@ public enum Role: String, Codable, Sendable, Equatable, Hashable {
 /// thinking can be wrapped up (`RunInfo.canWrapUp`), kept beside its id so
 /// a reply read on offers the press without asking again; false with
 /// `runID`.
+/// `thinkingWrappedUp` is a reply whose run said it took a press of "Wrap
+/// up thinking" (`ChatEvent.thinkingWrappedUp`): kept across a read-on and
+/// a Continue, copied with the reply on a branch, shown on its reasoning
+/// row, and never sent to any server.
 /// `exchanges` is the tools a reply called and what each answered, in
 /// order, as a run with gglib's tools said them: drawn under a reply as a
 /// collapsed row each, and sent back to a gglib with the reply so the model
@@ -46,6 +50,7 @@ public struct Message: Identifiable, Codable, Sendable, Equatable, Hashable {
     public var runFrames: RunFrames?
     public var exchanges: [ToolExchange]
     public var runCanWrapUp: Bool
+    public var thinkingWrappedUp: Bool
 
     public init(
         id: UUID = UUID(),
@@ -62,7 +67,8 @@ public struct Message: Identifiable, Codable, Sendable, Equatable, Hashable {
         draws: Bool = false,
         runFrames: RunFrames? = nil,
         exchanges: [ToolExchange] = [],
-        runCanWrapUp: Bool = false
+        runCanWrapUp: Bool = false,
+        thinkingWrappedUp: Bool = false
     ) {
         self.id = id
         self.role = role
@@ -79,6 +85,7 @@ public struct Message: Identifiable, Codable, Sendable, Equatable, Hashable {
         self.runFrames = runFrames
         self.exchanges = exchanges
         self.runCanWrapUp = runCanWrapUp
+        self.thinkingWrappedUp = thinkingWrappedUp
     }
 
     /// Whether a hub is still writing this reply, away from this device.

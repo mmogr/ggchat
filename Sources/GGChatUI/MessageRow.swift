@@ -44,7 +44,9 @@ struct MessageRow: View {
                 }
             }
             if let reasoning = message.reasoning, !reasoning.isEmpty {
-                ReasoningRow(text: reasoning, isThinking: false)
+                ReasoningRow(text: reasoning, isThinking: false, wrappedUp: message.thinkingWrappedUp)
+            } else if message.thinkingWrappedUp {
+                ThinkingWrappedUpLine()
             }
             if message.role != .assistant, !message.images.isEmpty {
                 MessageImages(images: message.images, fromHub: imagesFromHub)
@@ -186,6 +188,9 @@ struct ReasoningRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let text: String
     let isThinking: Bool
+    /// Whether a press of "Wrap up thinking" ended the reply's thinking:
+    /// gglib's words for it after the row's own, seen and heard.
+    var wrappedUp = false
     @State private var expanded = false
 
     var body: some View {
@@ -196,12 +201,38 @@ struct ReasoningRow: View {
                 .textSelection(.enabled)
                 .padding(.top, 4)
         } label: {
-            Label(isThinking ? "Thinking" : "Reasoning", systemImage: "brain")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .symbolEffect(.pulse, isActive: isThinking && !reduceMotion)
-                .accessibilityLabel(
-                    isThinking ? "Thinking, in progress" : "Reasoning, \(expanded ? "expanded" : "collapsed")")
+            HStack(spacing: 6) {
+                Label(isThinking ? "Thinking" : "Reasoning", systemImage: "brain")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .symbolEffect(.pulse, isActive: isThinking && !reduceMotion)
+                    .accessibilityLabel(Self.spoken(isThinking: isThinking, expanded: expanded, wrappedUp: wrappedUp))
+                // Heard in the label's words, so not a second time.
+                if wrappedUp {
+                    Text(GGLibWords.thinkingWrappedUp)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+            }
         }
+    }
+
+    /// What VoiceOver hears of the row: whether it is thinking, or whether
+    /// the reasoning is shown, then gglib's words when a press wrapped the
+    /// thinking up.
+    static func spoken(isThinking: Bool, expanded: Bool, wrappedUp: Bool) -> String {
+        let said = isThinking ? "Thinking, in progress" : "Reasoning, \(expanded ? "expanded" : "collapsed")"
+        return wrappedUp ? "\(said). \(GGLibWords.thinkingWrappedUp)" : said
+    }
+}
+
+/// "Thinking wrapped up" as a line of its own, where a reply that says so
+/// has no reasoning row to say it on.
+struct ThinkingWrappedUpLine: View {
+    var body: some View {
+        Label(GGLibWords.thinkingWrappedUp, systemImage: "brain")
+            .font(.callout)
+            .foregroundStyle(.secondary)
     }
 }
