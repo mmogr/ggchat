@@ -21,9 +21,11 @@ final class HubChatContinueTests: XCTestCase {
     /// models listed, which opening a chat asks for: a test that then sets
     /// the list by hand is not overtaken by the one on its way.
     static func opened(
-        _ hub: FakeChatsHub, store: any Store = InMemoryStore(), sleeper: any Sleeper = ReadOnSleeper(immediate: false)
+        _ hub: FakeChatsHub, store: any Store = InMemoryStore(), sleeper: any Sleeper = ReadOnSleeper(immediate: false),
+        log: any LogSink = NoopLogSink()
     ) async throws -> (AppModel, ProviderConfig) {
-        let (model, config) = try await AppModelRunTests.makeModel(behind: hub, store: store, sleeper: sleeper)
+        let (model, config) = try await AppModelRunTests.makeModel(
+            behind: hub, store: store, log: log, sleeper: sleeper)
         try await AppModelRunTests.until("the list") { model.hubChats[config.id] != nil && model.hubListing.isEmpty }
         // Named, so the chat kept here stays when the Mac's opens, as the
         // tests that watch it need (`AppModel+Untouched`).

@@ -50,6 +50,11 @@ extension OpenAICompatibleProvider {
         try await cancelRun(id: runID)
     }
 
+    /// `POST gglib/runs/{id}/wrap-up`, the run's own press.
+    public func wrapUpTurn(runID: String) async throws(ProviderError) -> RunInfo {
+        try await wrapUpRun(id: runID)
+    }
+
     /// What a refused turn means. Only a lost request may have started the
     /// run; every other failure started nothing.
     static func turnFailure(_ error: ProviderError) -> HubTurnFailure {
@@ -92,6 +97,7 @@ extension OpenAICompatibleProvider {
             return [.usage(usage, reason: agent.finishReason)]
         case "text_delta": return agent.content.map { [.delta($0)] } ?? []
         case "reasoning_delta": return agent.content.map { [.reasoning($0)] } ?? []
+        case wrapUpMarkType: return [.thinkingWrappedUp]
         case "tool_call_start":
             let line = agent.displayName.map { name in agent.argsSummary.map { "\(name): \($0)" } ?? name }
             return (line.map { [.tool($0)] } ?? []) + (ToolFrames.call(in: data).map { [.toolCalled($0)] } ?? [])

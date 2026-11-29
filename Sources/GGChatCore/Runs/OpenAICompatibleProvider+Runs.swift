@@ -75,6 +75,15 @@ extension OpenAICompatibleProvider: RunProvider {
         return try decode(RunInfo.self, from: data)
     }
 
+    /// `POST gglib/runs/{id}/wrap-up`, with no body: ends the thinking of
+    /// the step the run is in, and the reply goes on. The sibling of cancel.
+    public func wrapUpRun(id: String) async throws(ProviderError) -> RunInfo {
+        let request = makeRequest(path: "gglib/runs/\(id)/wrap-up", method: "POST", body: nil)
+        let (data, response) = try await perform(request)
+        try checkStatus(response, data: data)
+        return try decode(RunInfo.self, from: data)
+    }
+
     /// Passes on each numbered event above `after` as one frame, and returns
     /// how the stream ended, or nil when the reader was cancelled.
     ///
@@ -119,7 +128,7 @@ extension OpenAICompatibleProvider: RunProvider {
                 cursor = seq
                 let events: [ChatEvent] =
                     switch frames {
-                    case .openai: frame(event, into: &reply)
+                    case .openai: Self.wrapUpMark(event) ?? frame(event, into: &reply)
                     case .agent: Self.agentEvents(event)
                     case .unknown: []
                     }
@@ -133,6 +142,18 @@ extension OpenAICompatibleProvider: RunProvider {
         } catch {
             return Task.isCancelled ? nil : .dropped(.transport(error.localizedDescription))
         }
+    }
+
+    /// The `type` of gglib's mark that it took a press of wrap-up, which it
+    /// logs among a plain chat run's chunks as among an agent run's frames.
+    static let wrapUpMarkType = "thinking_wrapped_up"
+
+    /// gglib's mark that it took a press of wrap-up, when a numbered event of
+    /// a plain chat run is one: read ahead of the chunk reader, which would
+    /// take it for a chunk with nothing in it. Nil for every chunk.
+    static func wrapUpMark(_ event: SSEEvent) -> [ChatEvent]? {
+        let typed = try? JSONDecoder().decode(TypedFrame.self, from: Data(event.data.utf8))
+        return typed?.type == wrapUpMarkType ? [.thinkingWrappedUp] : nil
     }
 
     /// What one numbered event means for the reply, as the chat route reads
@@ -160,6 +181,12 @@ extension OpenAICompatibleProvider: RunProvider {
         case .server, .stream, .transport, .invalidResponse: .dropped(error)
         }
     }
+}
+
+/// The `type` of a numbered event that has one, as gglib's own marks do and
+/// the chat route's chunks do not.
+private struct TypedFrame: Decodable {
+    let type: String
 }
 
 /// gglib's `event: thinking`, `{"line": "…"}`: what the model is thinking,

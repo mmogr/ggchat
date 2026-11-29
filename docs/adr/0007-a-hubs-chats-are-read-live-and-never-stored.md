@@ -84,6 +84,14 @@ opened. Coming back to the foreground dials each of them again once, as
 > and linked to the chat there, beside the picture it came from. The chat is
 > then read again. Neither picture is written to this phone (ADR 0011).
 
+> **Amended 2026-11-29 — a held run keeps whether its thinking can be
+> wrapped up.** Beside each held run's id and its chat's, the provider's row
+> keeps what the turn's `PUT` was answered with of `can_wrap_up`, so a
+> reply read on after a relaunch offers "Wrap up thinking" without asking
+> again. A held run kept before this reads as one that cannot. The Mac's
+> mark on a reply whose thinking was wrapped up is read from its rows, live,
+> and nothing of it is written to this phone.
+
 ## What would undo it
 
 - The owner asking to read a Mac's chats while it is asleep: then the rows

@@ -44,6 +44,13 @@ public final class LiveReply {
     /// How the run writes its events, as its `PUT` was answered or, for a
     /// reply read on, as its message kept it.
     var frames = RunFrames.openai
+    /// Whether the run's thinking can be wrapped up, as its `PUT` was
+    /// answered or, for a reply read on, as its message kept it; never asked
+    /// for again. False for a reply that is not a run.
+    var canWrapUp = false
+    /// Whether the run said it took a press of "Wrap up thinking": shown on
+    /// the reasoning row at once, and kept on the reply's message.
+    var thinkingWrappedUp = false
     /// What the last finished model call counted and why it ended, and the
     /// model the reply was asked of. `finish` makes the conversation's
     /// reading of them, and only for a reply that finished.
@@ -83,6 +90,13 @@ public final class LiveReply {
     init(conversationID: UUID, continuingMessageID: UUID?) {
         self.conversationID = conversationID
         self.continuingMessageID = continuingMessageID
+    }
+
+    /// Whether the reply offers "Wrap up thinking": its run can be wrapped
+    /// up and a stretch of its thinking runs. The stream alone says so, and
+    /// a press, or the answer to one, changes nothing of it.
+    var offersWrapUp: Bool {
+        canWrapUp && liveRows.thinks
     }
 
     /// Whether the reply shows the spinner: nothing of it has arrived, and no

@@ -169,8 +169,10 @@ struct ChatView: View {
 }
 
 /// Observes only the live reply, so each token redraws this row alone; the
-/// model is read only by its words (`LiveReplyText`).
+/// model is read only by its words (`LiveReplyText`), and pressed by "Wrap up
+/// thinking" while the reply offers it.
 struct LiveReplyRow: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let live: LiveReply
 
@@ -178,9 +180,11 @@ struct LiveReplyRow: View {
         VStack(alignment: .leading, spacing: 6) {
             RoleLabel(role: .assistant)
             if !live.reasoning.isEmpty {
-                ReasoningRow(text: live.reasoning, isThinking: live.content.isEmpty)
+                ReasoningRow(text: live.reasoning, isThinking: live.content.isEmpty, wrappedUp: live.thinkingWrappedUp)
+            } else if live.thinkingWrappedUp {
+                ThinkingWrappedUpLine()
             }
-            LiveRowsView(rows: live.rows)
+            LiveRowsView(rows: live.rows, wrapUp: press)
             LiveReplyText(live: live)
             LiveReplyWork(live: live)
         }
@@ -188,6 +192,15 @@ struct LiveReplyRow: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: live.content.count)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    /// "Wrap up thinking", while the reply offers it.
+    private var press: (@MainActor () -> Void)? {
+        live.offersWrapUp ? wrapUp : nil
+    }
+
+    private func wrapUp() {
+        model.wrapUpThinking(in: live.conversationID)
     }
 }
 

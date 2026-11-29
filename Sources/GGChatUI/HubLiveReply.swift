@@ -60,6 +60,14 @@ public final class HubLiveReply {
     let key = UUID()
     /// The last of the run's events this reply holds.
     var cursor: UInt32 = 0
+    /// Whether the run's thinking can be wrapped up, as the turn's `PUT` was
+    /// answered or, after a relaunch, as its held run kept it; never asked
+    /// for again.
+    var canWrapUp = false
+    /// Whether the run said it took a press of "Wrap up thinking": shown on
+    /// the reasoning row while the reply is live, and, like the rest of it,
+    /// never written to this phone. The Mac keeps its own mark on its row.
+    var thinkingWrappedUp = false
     /// The ids the Mac holds the images under, once each was answered by
     /// `POST gglib/attachments`. A turn put again sends them only when it does not.
     @ObservationIgnored var uploaded: [String]?
@@ -100,6 +108,13 @@ public final class HubLiveReply {
         self.imageModel = imageModel
     }
 
+    /// Whether the reply offers "Wrap up thinking": its run can be wrapped
+    /// up, has not ended, and a stretch of its thinking runs, whether or not
+    /// it is being read now. The stream alone says so.
+    var offersWrapUp: Bool {
+        canWrapUp && !ended && liveRows.thinks
+    }
+
     /// Whether the reply shows the spinner: it has no words, its run has not
     /// ended, and no picture is being drawn or waited for in their place.
     var awaitsFirstToken: Bool {
@@ -134,6 +149,7 @@ public final class HubLiveReply {
         switch event {
         case .delta(let text): content += text
         case .reasoning(let text): reasoning += text
+        case .thinkingWrappedUp: thinkingWrappedUp = true
         case .images(let images, _): made += images
         case .usage(let counted, let reason):
             usage = counted

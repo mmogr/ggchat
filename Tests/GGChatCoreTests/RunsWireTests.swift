@@ -5,12 +5,13 @@ import XCTest
 /// Replays the run bodies gglib records (`contracts/runs/recorded.json` there,
 /// copied here as a fixture) against the Swift run types, and its
 /// `tool_reply` frames against how an agent run's events are read. The copy
-/// is from gglib's `test(contracts): a tool result with images is recorded`,
-/// in the change that adds a tool's images to its result; the copy now is
-/// of gglib's 6b3f9d44 (`feat(gui)/chat-without-lock`), which records a
-/// run's `frames`, `model_load`, the wait while its model loads, and
-/// `image_render`, the wait behind a picture, each with the sentence it is
-/// shown as, `said`.
+/// is of gglib's main at ce7c3da7, byte for byte, taken whole: it records a
+/// run's `frames`, `can_wrap_up` on the runs whose thinking can be wrapped
+/// up, `model_load`, the wait while its model loads, and `agent_slot`, the
+/// wait for a free agent slot, each wait with the sentence it is shown as,
+/// `said`. gglib #1865 took `image_render`, the wait behind a picture, out
+/// of the file; the frame it recorded until then is kept here, in
+/// `renderWaitUntil1865`.
 final class RunsWireTests: XCTestCase {
     private struct Recorded: Decodable {
         let queued: RunInfo
@@ -42,12 +43,44 @@ final class RunsWireTests: XCTestCase {
         XCTAssertEqual(run, want)
     }
 
-    /// An agent run says its frames are written as an agent's events.
+    /// An agent run says its frames are written as an agent's events, and
+    /// that its thinking can be wrapped up.
     func testInProgressRunCarriesModelDeviceAndSeq() throws {
         let want = RunInfo(
             id: "run-busy-02", kind: .agent, status: .inProgress, model: "qwen3-8b", device: "phone-7c2e",
-            createdAtMs: Self.created, lastSeq: 42, frames: .agent)
+            createdAtMs: Self.created, lastSeq: 42, frames: .agent, canWrapUp: true)
         XCTAssertEqual(try recorded().inProgress, want)
+    }
+
+    /// Only the recorded run gglib marks `"can_wrap_up": true` can be
+    /// wrapped up. The four that leave the key out read false, and so do the
+    /// list's: its first run says true and its second false.
+    func testOnlyTheRunMarkedSoCanBeWrappedUpAndAnAbsentKeyReadsFalse() throws {
+        let body = try recorded()
+        let runs = [body.queued, body.inProgress, body.completed, body.failed, body.cancelled]
+        XCTAssertEqual(runs.map(\.canWrapUp), [false, true, false, false, false])
+        XCTAssertEqual(body.list.runs.map(\.canWrapUp), [true, false])
+    }
+
+    /// The key is written only when true, as gglib writes it, and a run that
+    /// says false outright, or null, reads false: gglib never writes either.
+    func testCanWrapUpIsWrittenOnlyWhenTrueAndFalseOrNullReadsFalse() throws {
+        func keys(_ run: RunInfo) throws -> [String] {
+            try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(run)) as? [String: Any]).keys.sorted()
+        }
+        let plain = RunInfo(id: "r", kind: .agent, status: .inProgress, createdAtMs: 1, lastSeq: 0)
+        XCTAssertFalse(try keys(plain).contains("can_wrap_up"))
+        let able = RunInfo(id: "r", kind: .agent, status: .inProgress, createdAtMs: 1, lastSeq: 0, canWrapUp: true)
+        XCTAssertTrue(try keys(able).contains("can_wrap_up"))
+        XCTAssertEqual(try JSONDecoder().decode(RunInfo.self, from: JSONEncoder().encode(able)), able)
+        for said in ["false", "null"] {
+            let json =
+                #"{"id":"r","kind":"agent","status":"in_progress","created_at_ms":1,"last_seq":0,"#
+                + #""can_wrap_up":\#(said)}"#
+            let run = try JSONDecoder().decode(RunInfo.self, from: Data(json.utf8))
+            XCTAssertEqual(run, plain, said)
+            XCTAssertFalse(try keys(run).contains("can_wrap_up"), said)
+        }
     }
 
     func testCompletedRunCarriesItsFinishTime() throws {
@@ -139,11 +172,26 @@ final class RunsWireTests: XCTestCase {
             ])
     }
 
+    /// The `image_render` wait as gglib recorded it until gglib #1865, which
+    /// took it out of `contracts/runs/recorded.json` and recorded
+    /// `agent_slot` in its place: the value of its key in this fixture's
+    /// copy before ce7c3da7, byte for byte.
+    static let renderWaitUntil1865 = """
+        {
+            "position": 2,
+            "reason": "image_render",
+            "said": "Waiting for an image render, step 3 of 20, 2 in line",
+            "step": 3,
+            "total": 20,
+            "type": "waiting"
+          }
+        """
+
     /// The recorded wait behind a picture says the step it is at, its place
     /// in line and the sentence gglib shows it as.
     func testTheRecordedRenderWaitSaysItsStepItsPlaceAndItsSentence() throws {
         XCTAssertEqual(
-            try recordedEvents("image_render"),
+            OpenAICompatibleProvider.agentEvents(SSEEvent(data: Self.renderWaitUntil1865)),
             [
                 .waiting(
                     RunWait(

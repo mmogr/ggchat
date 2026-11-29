@@ -39,6 +39,13 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         var putsLost = 0
         /// Answers every cancel with a transport error.
         var cancelFails = false
+        /// Every press of wrap-up, by run, what each is refused with,
+        /// whether each waits until this is set false again, and how many
+        /// had been called off by the time they were answered.
+        var wrapUps: [String] = []
+        var wrapUpFailure: ProviderError?
+        var holdsWrapUps = false
+        var wrapUpsCalledOff = 0
         var starts: [(id: String, request: ChatRequest)] = []
         var reads: [(id: String, after: UInt32)] = []
         var cancels: [String] = []
@@ -66,6 +73,9 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         var saysNoFrames = false
         /// What a run that draws says of its frames, in place of `agent`.
         var saysFrames: RunFrames?
+        /// What the answer to a run's `PUT` says of whether its thinking can
+        /// be wrapped up: as it stands, a gglib from before the press.
+        var canWrapUp = false
         /// The images the hub holds, by id, the id of every one read, and
         /// what the next reads are answered with, one failure each.
         var images: [String: Data] = [:]
@@ -132,7 +142,7 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         case .runs:
             let agent = request.runsAgentLoop
             let frames: RunFrames? = agent && !with(\.saysNoFrames) ? with(\.saysFrames) ?? .agent : nil
-            return info(id, .queued, lastSeq: 0, frames: frames)
+            return info(id, .queued, lastSeq: 0, frames: frames, canWrapUp: with(\.canWrapUp))
         case .refused(let error): throw error
         }
     }
@@ -200,6 +210,19 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         return info(id, .cancelled, lastSeq: 0)
     }
 
+    /// Answered with the run's info, as gglib answers a press it sent on and
+    /// one it did not alike.
+    func wrapUpRun(id: String) async throws(ProviderError) -> RunInfo {
+        let failure = with { state in
+            state.wrapUps.append(id)
+            return state.wrapUpFailure
+        }
+        while with({ $0.holdsWrapUps }) { await Task.yield() }
+        if Task.isCancelled { with { $0.wrapUpsCalledOff += 1 } }
+        if let failure { throw failure }
+        return info(id, .inProgress, lastSeq: 0)
+    }
+
     func fetchImage(id: String) async throws(HubChatsFailure) -> Data {
         let (data, failure) = with { state -> (Data?, HubChatsFailure?) in
             state.fetches.append(id)
@@ -212,10 +235,10 @@ final class FakeRunHub: RunProvider, DrawingProvider {
 
     private func info(
         _ id: String, _ status: RunStatus, lastSeq: UInt32, error: RunError? = nil, model: String? = nil,
-        frames: RunFrames? = nil
+        frames: RunFrames? = nil, canWrapUp: Bool = false
     ) -> RunInfo {
         RunInfo(
             id: id, kind: .chat, status: status, model: model, createdAtMs: 1_790_000_000_000, lastSeq: lastSeq,
-            error: error, frames: frames)
+            error: error, frames: frames, canWrapUp: canWrapUp)
     }
 }

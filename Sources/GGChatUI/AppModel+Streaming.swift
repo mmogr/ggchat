@@ -182,6 +182,7 @@ extension AppModel {
         switch event {
         case .delta(let text): live.content += text
         case .reasoning(let text): live.reasoning += text
+        case .thinkingWrappedUp: live.thinkingWrappedUp = true
         case .error(let error): live.error = error
         case .usage(let usage, let reason):
             live.usage = usage

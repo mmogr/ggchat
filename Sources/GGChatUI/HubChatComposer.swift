@@ -10,6 +10,7 @@ import SwiftUI
 /// under the reply's text the images its tools made, as the Mac's own page
 /// draws them.
 struct HubLiveReplyRows: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let reply: HubLiveReply
     let rows: OpenHubChat.State
@@ -21,9 +22,13 @@ struct HubLiveReplyRows: View {
         VStack(alignment: .leading, spacing: 6) {
             RoleLabel(role: .assistant)
             if !reply.reasoning.isEmpty {
-                ReasoningRow(text: reply.reasoning, isThinking: reply.content.isEmpty && !reply.ended)
+                ReasoningRow(
+                    text: reply.reasoning, isThinking: reply.content.isEmpty && !reply.ended,
+                    wrappedUp: reply.thinkingWrappedUp)
+            } else if reply.thinkingWrappedUp {
+                ThinkingWrappedUpLine()
             }
-            LiveRowsView(rows: reply.rows)
+            LiveRowsView(rows: reply.rows, wrapUp: press)
             if let progress = reply.promptBeingRead {
                 PromptReading(progress: progress)
             } else if reply.awaitsFirstToken {
@@ -46,6 +51,15 @@ struct HubLiveReplyRows: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: reply.content.count)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    /// "Wrap up thinking", while the reply offers it.
+    private var press: (@MainActor () -> Void)? {
+        reply.offersWrapUp ? wrapUp : nil
+    }
+
+    private func wrapUp() {
+        model.wrapUpThinking(of: reply)
     }
 }
 

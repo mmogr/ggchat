@@ -10,11 +10,13 @@ extension AppModel {
     /// error would be.
     ///
     /// `keepsRun` is a reply walking away from its run: whatever has arrived,
-    /// nothing at all included, is written with the run's id and cursor, and
-    /// how the run writes its events, so the hub can be read on from there.
-    /// See `AppModel+Runs`.
+    /// nothing at all included, is written with the run's id and cursor, how
+    /// the run writes its events and whether its thinking can be wrapped up,
+    /// so the hub can be read on from there. See `AppModel+Runs`.
     ///
-    /// The images the reply's tools made are named on its message, after
+    /// A reply whose thinking was wrapped up is marked so on its message,
+    /// and a message already marked stays marked whatever a later reading
+    /// met. The images the reply's tools made are named on its message, after
     /// any it already names. A reply of images alone is kept, as one of
     /// text is. What its tools were called with and answered is kept on the
     /// message too, whenever the message is.
@@ -43,12 +45,14 @@ extension AppModel {
         // tells the next reach to send its `PUT` again.
         let run = keepsRun ? live.runID.map { (id: $0, cursor: live.started ? live.cursor : nil) } : nil
         let frames = run != nil && live.frames == .agent ? RunFrames.agent : nil
+        let canWrapUp = run != nil && live.canWrapUp
         if let continuingID = live.continuingMessageID,
             let index = conversation.messages.firstIndex(where: { $0.id == continuingID })
         {
             let ending = Ending(
                 content: content, reasoning: live.reasoning, images: live.made, exchanges: live.exchanges,
-                finished: finished, failure: failure, run: run, frames: frames)
+                finished: finished, failure: failure, run: run, frames: frames, canWrapUp: canWrapUp,
+                wrappedUp: live.thinkingWrappedUp)
             write(ending, at: index, in: &conversation)
         } else if run != nil || !content.isEmpty || !live.reasoning.isEmpty || !live.made.isEmpty || finished {
             conversation.messages.append(
@@ -56,7 +60,8 @@ extension AppModel {
                     role: .assistant, content: content,
                     reasoning: live.reasoning.isEmpty ? nil : live.reasoning,
                     isPartial: !finished, failure: failure, createdAt: stamp, runID: run?.id, runCursor: run?.cursor,
-                    images: live.made, runFrames: frames, exchanges: live.exchanges))
+                    images: live.made, runFrames: frames, exchanges: live.exchanges, runCanWrapUp: canWrapUp,
+                    thinkingWrappedUp: live.thinkingWrappedUp))
         } else if let failure {
             // Nothing arrived and something said why. With no reply to put
             // the sentence under, it goes on the question.
@@ -108,6 +113,8 @@ extension AppModel {
         message.runID = ending.run?.id
         message.runCursor = ending.run?.cursor
         message.runFrames = ending.frames
+        message.runCanWrapUp = ending.canWrapUp
+        message.thinkingWrappedUp = message.thinkingWrappedUp || ending.wrappedUp
         message.images += ending.images.filter { image in !message.images.contains { $0.id == image.id } }
         message.exchanges.merge(ending.exchanges)
         guard ending.run == nil, !ending.finished, message.holdsNothing else {
@@ -155,4 +162,6 @@ private struct Ending {
     var failure: Failure?
     var run: (id: String, cursor: UInt32?)?
     var frames: RunFrames?
+    var canWrapUp: Bool
+    var wrappedUp: Bool
 }

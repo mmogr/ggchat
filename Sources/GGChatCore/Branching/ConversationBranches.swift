@@ -124,6 +124,7 @@ extension Message {
         copy.runID = nil
         copy.runCursor = nil
         copy.runFrames = nil
+        copy.runCanWrapUp = false
         return copy
     }
 }

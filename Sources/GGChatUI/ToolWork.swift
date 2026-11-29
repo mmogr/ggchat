@@ -41,9 +41,8 @@ struct ToolWork: Equatable {
             if progress?.callID == callID { progress = nil }
             if preview?.callID == callID { preview = nil }
             waiting = nil
-        case .delta, .reasoning, .progress, .tool, .toolCallPiece, .toolCalled, .toolAnswered, .images, .usage,
-            .finished,
-            .error:
+        case .delta, .reasoning, .thinkingWrappedUp, .progress, .tool, .toolCallPiece, .toolCalled, .toolAnswered,
+            .images, .usage, .finished, .error:
             waiting = nil
         }
     }

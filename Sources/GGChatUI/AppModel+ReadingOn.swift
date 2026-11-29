@@ -81,6 +81,7 @@ extension AppModel {
         live.cursor = message.runCursor ?? 0
         live.started = message.runCursor != nil
         live.frames = message.runFrames ?? .openai
+        live.canWrapUp = message.runCanWrapUp
         live.exchanges = message.exchanges
         live.model = model(for: conversation)
         guard let config = provider(for: conversation) else {

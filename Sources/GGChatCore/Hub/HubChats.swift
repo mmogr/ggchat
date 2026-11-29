@@ -145,11 +145,14 @@ public struct HubMessageMetadata: Codable, Sendable, Equatable {
     /// answers (`HubChatPictures`).
     public let toolCalls: [HubToolCall]?
     public let toolCallID: String?
+    /// The hub's mark on a reply whose thinking a press of "Wrap up
+    /// thinking" ended: true, or nil where it is not.
+    public let thinkingWrappedUp: Bool?
 
     public init(
         device: String? = nil, modelName: String? = nil, promptTokens: Int? = nil, completionTokens: Int? = nil,
         contextSize: Int? = nil, trimmedMessages: Int? = nil, finishReason: String? = nil, incomplete: Bool? = nil,
-        toolCalls: [HubToolCall]? = nil, toolCallID: String? = nil
+        toolCalls: [HubToolCall]? = nil, toolCallID: String? = nil, thinkingWrappedUp: Bool? = nil
     ) {
         self.device = device
         self.modelName = modelName
@@ -161,11 +164,12 @@ public struct HubMessageMetadata: Codable, Sendable, Equatable {
         self.incomplete = incomplete
         self.toolCalls = toolCalls
         self.toolCallID = toolCallID
+        self.thinkingWrappedUp = thinkingWrappedUp
     }
 
     enum CodingKeys: String, CodingKey {
         case device, modelName, promptTokens, completionTokens, contextSize, trimmedMessages, finishReason
-        case incomplete
+        case incomplete, thinkingWrappedUp
         case toolCalls = "tool_calls"
         case toolCallID = "tool_call_id"
     }
@@ -184,6 +188,7 @@ public struct HubMessageMetadata: Codable, Sendable, Equatable {
         incomplete = try? container.decodeIfPresent(Bool.self, forKey: .incomplete)
         toolCalls = try? container.decodeIfPresent([HubToolCall].self, forKey: .toolCalls)
         toolCallID = try? container.decodeIfPresent(String.self, forKey: .toolCallID)
+        thinkingWrappedUp = try? container.decodeIfPresent(Bool.self, forKey: .thinkingWrappedUp)
     }
 }
 
