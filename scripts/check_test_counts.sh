@@ -1119,8 +1119,13 @@ markers=$({ cat "$ROOT/README.md" "$ROOT/docs/what-is-true-today.md" "$ROOT/docs
 # arrives and Stop still stops it. These sixty-one, the branch test that
 # holds that a copy cannot wrap up a run, and the sixty-three markers that
 # name them, are the whole of that guard.
-floor "package test cases" "$(test_cases "$ROOT/Tests")" 1256
+#
+# 2026-11-29: 1256 -> 1262 and 1163 -> 1169 for the Mac's saved mark. A mark
+# that stops being read, is not carried past a step that only called tools,
+# outlives a question, or is drawn nowhere fails nothing else: the chat still
+# reads and its rows still draw. These six are the whole of that guard.
+floor "package test cases" "$(test_cases "$ROOT/Tests")" 1262
 floor "XCUITest cases" "$(test_cases "$ROOT/App/ggchatUITests")" 46
-floor "README test markers" "${markers:-0}" 1163
+floor "README test markers" "${markers:-0}" 1169
 
 exit $status

@@ -88,7 +88,9 @@ opened. Coming back to the foreground dials each of them again once, as
 > wrapped up.** Beside each held run's id and its chat's, the provider's row
 > keeps what the turn's `PUT` was answered with of `can_wrap_up`, so a
 > reply read on after a relaunch offers "Wrap up thinking" without asking
-> again. A held run kept before this reads as one that cannot.
+> again. A held run kept before this reads as one that cannot. The Mac's
+> mark on a reply whose thinking was wrapped up is read from its rows, live,
+> and nothing of it is written to this phone.
 
 ## What would undo it
 

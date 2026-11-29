@@ -963,6 +963,20 @@ Each claim names the test, or the gate, that keeps it true.
   <!-- test: WrapUpMarkViewTests.testAMarkedReplyWithNoReasoningSaysSoOnALineOfItsOwn -->
   <!-- test: WrapUpMarkViewTests.testTheLiveReasoningRowSaysSoFromTheMark -->
   <!-- test: WrapUpMarkViewTests.testAMacsLiveMarkIsShownAndNothingOfItIsStored -->
+- One of the Mac's chats shows the Mac's mark on a reply whose thinking was
+  wrapped up, `"thinkingWrappedUp": true` in the metadata of that turn's
+  saved assistant row; a value there that is not a boolean costs only the
+  mark. This phone draws no reasoning row for the Mac's saved rows, so the
+  mark is a line of its own, "Thinking wrapped up", on the reply row. A
+  marked row that is not drawn, a step that only called tools, passes its
+  mark to the next reply row drawn, as a tool's images are passed on, and a
+  question in between ends it. Nothing of it is written to this phone.
+  <!-- test: WrapUpSavedWireTests.testTheRecordedRowsSayWhichTurnsThinkingWasWrappedUp -->
+  <!-- test: WrapUpSavedWireTests.testAMarkThatIsNotABooleanCostsOnlyTheMark -->
+  <!-- test: WrapUpSavedTests.testTheRecordedRowsAreOneReplyRowThatCarriesTheMark -->
+  <!-- test: WrapUpSavedTests.testAMarkIsDrawnOnItsRowOrTheNextReplyRowAndAQuestionEndsIt -->
+  <!-- test: WrapUpSavedTests.testAMarkedRowIsDrawnWithItsLine -->
+  <!-- test: WrapUpSavedTests.testNothingOfTheMarkIsWrittenToThisPhone -->
 - Draw can be pressed for a second message in the same chat. A press that
   changes nothing of a draft but the switch is a change to it, which is
   what SwiftUI asks of a composer's draft before it draws the composer

@@ -131,7 +131,10 @@ extension AppModel {
     /// reply was drawn while it was written. A reply that never gets words
     /// before the next question or the chat's end is those images alone.
     /// The system prompt, a tool's text and a reply that only called tools
-    /// are the Mac's to show.
+    /// are the Mac's to show. A reply row the Mac marked as one whose
+    /// thinking was wrapped up is drawn marked; one that is not drawn, as a
+    /// step that only called tools, passes its mark to the next reply row
+    /// drawn, as a tool's images are passed on, and a question ends it.
     static func rows(of chat: HubChatOpen, at stamp: Date) -> [Message] {
         drawn(chat, at: stamp).map(\.message)
     }
@@ -144,9 +147,17 @@ extension AppModel {
         var rows: [(message: Message, rowID: Int64)] = []
         var made: [ImageRef] = []
         var madeBy: Int64?
+        var wrappedUp = false
         func add(_ row: Int64, _ role: Role, _ content: String, _ images: [ImageRef]) {
             let id = rowUUID(chat: chat.conversation.id, row: row)
-            rows.append((Message(id: id, role: role, content: content, createdAt: stamp, images: images), row))
+            let marked = role == .assistant && wrappedUp
+            if role == .assistant { wrappedUp = false }
+            rows.append(
+                (
+                    Message(
+                        id: id, role: role, content: content, createdAt: stamp, images: images,
+                        thinkingWrappedUp: marked), row
+                ))
         }
         func madeAlone() {
             guard let row = madeBy, !made.isEmpty else { return }
@@ -161,6 +172,7 @@ extension AppModel {
                 made += images
                 continue
             }
+            if row.role == Role.assistant.rawValue, row.metadata?.thinkingWrappedUp == true { wrappedUp = true }
             guard let role = Role(rawValue: row.role), role != .system, !row.content.isEmpty || !images.isEmpty
             else { continue }
             if role == .assistant, !row.content.isEmpty {
@@ -171,6 +183,7 @@ extension AppModel {
                 add(row.id, role, row.content, images)
             } else {
                 madeAlone()
+                wrappedUp = false
                 add(row.id, role, row.content, images)
             }
         }
