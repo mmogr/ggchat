@@ -793,8 +793,10 @@ Each claim names the test, or the gate, that keeps it true.
   a model call's counts end nothing. The row then settles in place,
   never taken out and put back: a tick, "Thought", and how long the model
   thought, from the first thinking text to the last, in whole seconds, as
-  "3s", or in minutes and seconds, as "3m 04s"; there are no hours.
-  Thinking after that is a new row below. A line that comes while no
+  "3s", or in minutes and seconds, as "3m 04s"; there are no hours. A
+  stretch that lasted under a second, as one read all at once is, settles
+  to "Thought" alone, with no time shown or heard. Thinking after that is
+  a new row below. A line that comes while no
   stretch runs is dropped, and a line with no text is none. The time is
   this device's own, handed to the list with each event, so a reply joined
   partway counts from when this device first read its thinking. Where no
@@ -826,6 +828,7 @@ Each claim names the test, or the gate, that keeps it true.
   <!-- test: ThinkingStretchTests.testALineWithNoTextIsNoLine -->
   <!-- test: ThinkingStretchTests.testTheTimeIsFromTheFirstThinkingTextToTheLastInWholeSeconds -->
   <!-- test: ThinkingStretchTests.testATimeOfAMinuteOrMoreIsInMinutesAndSeconds -->
+  <!-- test: ThinkingStretchTests.testAStretchUnderOneSecondSettlesWithNoTime -->
   <!-- test: ThinkingStretchTests.testWhileItRunsTheRowHoldsWhenItsThinkingBegan -->
   <!-- test: ThinkingRowDoorTests.testAKeptRunsLineIsShownOnItsRowAndMovesNoCursor -->
   <!-- test: ThinkingRowDoorTests.testAMacsReplyShowsTheLineOnItsRowAndMovesNoCursor -->

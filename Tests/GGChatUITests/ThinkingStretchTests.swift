@@ -28,7 +28,7 @@ final class ThinkingStretchTests: XCTestCase {
         take(Self.thought("Then."), into: &rows)
         rows.say("B")
         XCTAssertEqual(
-            Rows.shown(rows.rows), ["0 thinking Thought | done | 0s", "1 thinking B | running | -"])
+            Rows.shown(rows.rows), ["0 thinking Thought | done | -", "1 thinking B | running | -"])
     }
 
     /// An agent run's second step: thinking, a call and its end, thinking
@@ -43,7 +43,7 @@ final class ThinkingStretchTests: XCTestCase {
         XCTAssertEqual(
             Rows.shown(rows.rows),
             [
-                "0 thinking Thought | done | 0s", "1 tool Read File: Cargo.lock | done | 3ms",
+                "0 thinking Thought | done | -", "1 tool Read File: Cargo.lock | done | 3ms",
                 "2 thinking B | running | -",
             ])
     }
@@ -69,7 +69,7 @@ final class ThinkingStretchTests: XCTestCase {
         take(Self.thought("First."), into: &rows)
         take(Rows.answer, into: &rows)
         rows.say("Late.")
-        XCTAssertEqual(Rows.shown(rows.rows), ["0 thinking Thought | done | 0s"])
+        XCTAssertEqual(Rows.shown(rows.rows), ["0 thinking Thought | done | -"])
     }
 
     /// A line with no text is no line: the row says the plain word, never
@@ -101,6 +101,33 @@ final class ThinkingStretchTests: XCTestCase {
         XCTAssertEqual(whole.rows.first?.detail, "3s", "the time was not cut to whole seconds")
         XCTAssertEqual([0.4, 1, 59.99, -2].map(LiveRow.timeShown), ["0s", "1s", "59s", "0s"])
         XCTAssertEqual([1, 2.5].map(LiveRow.timeSpoken), ["1 second", "2 seconds"])
+    }
+
+    /// A stretch that lasted under one whole second settles with no time,
+    /// shown or spoken, so a stretch read all at once is "Thought" and
+    /// never "Thought 0s". From one second it has its time. The count that
+    /// runs is the view's and still starts at "0s".
+    func testAStretchUnderOneSecondSettlesWithNoTime() {
+        var burst = LiveRows()
+        take(Self.thought("First."), into: &burst)
+        take(Self.thought(" More."), into: &burst)
+        take(Rows.answer, into: &burst, after: 30)
+        XCTAssertEqual(Rows.shown(burst.rows), ["0 thinking Thought | done | -"])
+        XCTAssertNil(burst.rows.first?.spokenTime, "VoiceOver heard a time of no seconds")
+
+        var under = LiveRows()
+        take(Self.thought("First."), into: &under)
+        take(Self.thought(" More."), into: &under, after: 0.99)
+        under.end()
+        XCTAssertNil(under.rows.first?.detail)
+        XCTAssertNil(under.rows.first?.spokenTime)
+
+        var one = LiveRows()
+        take(Self.thought("First."), into: &one)
+        take(Self.thought(" More."), into: &one, after: 1)
+        one.end()
+        XCTAssertEqual(one.rows.first?.detail, "1s")
+        XCTAssertEqual(one.rows.first?.spokenTime, "1 second")
     }
 
     /// From a minute on the time is in minutes and seconds, the seconds in

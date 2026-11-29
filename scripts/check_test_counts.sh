@@ -1105,8 +1105,12 @@ markers=$({ cat "$ROOT/README.md" "$ROOT/docs/what-is-true-today.md" "$ROOT/docs
 # 2026-11-29: 1193 -> 1194 and 1095 -> 1096 for a thinking row's minutes. A
 # time that went back to "184s" would fail nothing else, so the one test
 # that holds "3m 04s", shown and spoken, is the whole of its guard.
-floor "package test cases" "$(test_cases "$ROOT/Tests")" 1194
+#
+# 2026-11-29: 1194 -> 1195 and 1096 -> 1097 for a stretch under a second. A
+# settled row that said "Thought 0s" again would fail nothing else, so the
+# one test that holds it to no time is the whole of its guard.
+floor "package test cases" "$(test_cases "$ROOT/Tests")" 1195
 floor "XCUITest cases" "$(test_cases "$ROOT/App/ggchatUITests")" 46
-floor "README test markers" "${markers:-0}" 1096
+floor "README test markers" "${markers:-0}" 1097
 
 exit $status

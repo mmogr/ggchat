@@ -27,8 +27,8 @@ struct LiveRow: Equatable, Identifiable {
     var state: State
     /// What is drawn after the text: how long the call took once it is
     /// done, in gglib's words as they came, or that it failed; how long a
-    /// stretch of thinking lasted once it is over. None while it runs, or
-    /// when gglib did not say.
+    /// stretch of thinking lasted once it is over. None while it runs,
+    /// when gglib did not say, or when the thinking lasted under a second.
     var detail: String?
     /// The call the row is of, once that call has come: its end is read by
     /// it.
@@ -93,8 +93,18 @@ struct LiveRow: Equatable, Identifiable {
     var spokenTime: String? {
         guard state == .done else { return nil }
         guard kind == .thinking else { return detail }
-        guard let began, let lastThought else { return nil }
-        return Self.timeSpoken(lastThought.timeIntervalSince(began))
+        return thoughtFor.map(Self.timeSpoken)
+    }
+
+    /// How long a thinking row's stretch lasted, from its first thinking
+    /// text to its last, when that is a whole second or more. A stretch
+    /// read all at once, as one that was over before this device began to
+    /// read the reply, has no time worth saying, so it has none: the row
+    /// says "Thought", never "Thought 0s".
+    var thoughtFor: TimeInterval? {
+        guard kind == .thinking, let began, let lastThought else { return nil }
+        let interval = lastThought.timeIntervalSince(began)
+        return interval >= 1 ? interval : nil
     }
 }
 
@@ -118,7 +128,7 @@ struct LiveRow: Equatable, Identifiable {
 /// has text, a tool line, a call and a chunk's piece of a call end the
 /// stretch, as does the reply's end, and the row is then done, its line
 /// gone, with how long it thought, from its first thinking text to its
-/// last. Thinking after that is a new row. The list reads no clock: each
+/// last, when that is a second or more. Thinking after that is a new row. The list reads no clock: each
 /// event comes with the time it was read at.
 struct LiveRows: Equatable {
     private(set) var rows: [LiveRow] = []
@@ -202,9 +212,7 @@ struct LiveRows: Equatable {
         thinking = nil
         rows[index].state = .done
         rows[index].text = LiveRow.thoughtWord
-        if let began = rows[index].began, let last = rows[index].lastThought {
-            rows[index].detail = LiveRow.timeShown(last.timeIntervalSince(began))
-        }
+        rows[index].detail = rows[index].thoughtFor.map(LiveRow.timeShown)
     }
 
     private mutating func take(_ line: String, writing isWriting: Bool) {

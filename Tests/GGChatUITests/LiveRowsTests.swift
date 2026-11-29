@@ -28,7 +28,7 @@ final class LiveRowsTests: XCTestCase {
     // The recorded run thinks before its first call, so its thinking is the
     // first row, and the calls' rows come after it.
     private static let thinking = "0 Thinking | running | -"
-    private static let thought = "0 Thought | done | 0s"
+    private static let thought = "0 Thought | done | -"
     private static let read = "1 Read File: Cargo.lock | running | -"
     private static let readDone = "1 Read File: Cargo.lock | done | 3ms"
     private static let list = "2 List Dir | running | -"

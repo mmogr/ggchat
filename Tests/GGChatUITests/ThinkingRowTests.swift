@@ -58,7 +58,7 @@ final class ThinkingRowTests: XCTestCase {
     }
 
     static let live = "0 thinking \(line) | running | -"
-    static let settled = "0 thinking Thought | done | 0s"
+    static let settled = "0 thinking Thought | done | -"
 
     /// A list with a stretch of thinking running and gglib's line on it.
     private func thinking() -> LiveRows {

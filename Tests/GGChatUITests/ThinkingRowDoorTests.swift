@@ -15,7 +15,7 @@ final class ThinkingRowDoorTests: XCTestCase {
     private static let frames: [[ChatEvent]] = [[.reasoning("Let me")], [.reasoning(" check.")], [.delta("Done.")]]
     private static let live = "0 thinking \(line) | running | -"
     private static let plain = "0 thinking Thinking | running | -"
-    private static let settled = "0 thinking Thought | done | 0s"
+    private static let settled = "0 thinking Thought | done | -"
     /// The clock of the model `AppModelRunTests.makeModel` makes.
     private static let now = Date(timeIntervalSince1970: 1_700_000_000)
 
