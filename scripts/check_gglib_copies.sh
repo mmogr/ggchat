@@ -121,13 +121,36 @@ tree() {
 }
 tree "$T/pristine"
 
+# Runs <command> with its stderr on a terminal 40 rows high, as a take run
+# by hand has it, and copies what it writes there to this one's stderr.
+on_terminal() {
+    python3 -I - "$@" <<'PY'
+import fcntl, os, pty, struct, subprocess, sys, termios
+master, slave = pty.openpty()
+fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 80, 0, 0))
+child = subprocess.Popen(sys.argv[1:], stdin=subprocess.DEVNULL, stderr=slave)
+os.close(slave)
+while True:
+    try:
+        chunk = os.read(master, 4096)
+    except OSError:
+        break
+    if not chunk:
+        break
+    sys.stderr.buffer.write(chunk)
+sys.exit(child.wait())
+PY
+}
+
 # Runs one of the tree's scripts against the made-up gglib, with GH_TOKEN
-# set to TOKEN when TOKEN is set, and with no token otherwise.
+# set to TOKEN when TOKEN is set, and with no token otherwise, and with its
+# stderr on a terminal when TERMINAL is set.
 run() {
-    local dir=$1 script=$2 token=()
+    local dir=$1 script=$2 token=() terminal=()
     shift 2
     [ -z "$TOKEN" ] || token=("GH_TOKEN=$TOKEN")
-    env -u GH_TOKEN -u GITHUB_TOKEN ${token[@]+"${token[@]}"} \
+    [ -z "$TERMINAL" ] || terminal=(on_terminal)
+    ${terminal[@]+"${terminal[@]}"} env -u GH_TOKEN -u GITHUB_TOKEN ${token[@]+"${token[@]}"} \
         GGLIB_RAW_URL="${RAW:-file://$GGLIB/raw}" \
         GGLIB_API_URL="file://$GGLIB/api" \
         GGLIB_RELEASES_URL="file://$GGLIB/releases" \
@@ -165,6 +188,7 @@ fresh() {
     cp -R "$PRISTINE_GGLIB" "$GGLIB"
     RAW=
     TOKEN=
+    TERMINAL=
 }
 
 # C1: every copy as the list has it passes the check.
@@ -219,6 +243,21 @@ else
         || fail "T2 (behind): the note of gglib-out.json went"
     grep -qxF 'pin_gglib: copies moved: gglib-in.json, gglib-pinned.json' "$T/out" \
         || fail "T8: a copy whose note went, with its bytes the same, was not said to have moved: $(cat "$T/out")"
+fi
+
+# The take run by hand, with its stderr on a terminal, where bash 5 sets
+# LINES to the terminal's height after each command it runs: the list it
+# writes is the same.
+fresh
+TERMINAL=yes
+if ! run "$T/tree" pin_gglib.sh 1.1.0; then
+    fail "terminal: the take refused v1.1.0: $(cat "$T/err")"
+else
+    want=$(sed -e "s/^gglib-in.json copy contracts\/in.json at $IN\$/gglib-in.json copy contracts\/in.json/" \
+        "$T/pristine/scripts/gglib_files.txt")
+    [ "$(cat "$T/tree/scripts/gglib_files.txt")" = "$want" ] \
+        || fail "terminal: the take run on a terminal wrote the list as:
+$(cat "$T/tree/scripts/gglib_files.txt")"
 fi
 
 # T4: a copy's file gone from the release.
