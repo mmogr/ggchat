@@ -10,8 +10,13 @@ name: Update gglib
 # They are no package dependency, so neither Dependabot nor Update
 # dependencies moves them, and the Swift and the frameworks have to move
 # together: pin_gglib.sh is the only thing that takes a release, and this
-# runs it. CI on the PR then says whether the release still fits: a case or
-# a field gglib added fails to build in Sources/GGChatLocal, and
+# runs it. It takes the copies of gglib's files in
+# Tests/GGChatCoreTests/Fixtures with them, but for those it keeps ahead of
+# the release, and this commits the copies and scripts/gglib_files.txt with
+# the Swift and the manifest, and says in the PR which copies moved and
+# which were kept ahead. CI on the PR then says whether the release still
+# fits: a case or a field gglib added fails to build in Sources/GGChatLocal,
+# a copy that no longer fits fails the tests that replay it, and
 # check_gglib_take.sh holds the take to the release.
 #
 # Stable releases only on the schedule. A release candidate is taken by
@@ -131,7 +136,12 @@ jobs:
         if: steps.pick.outputs.changed == 'true'
         env:
           VERSION: ${{ steps.pick.outputs.version }}
-        run: scripts/pin_gglib.sh "$VERSION"
+        # Into a file, which the next step reads for the copies it moved and
+        # kept, rather than through a pipe, whose status is the last
+        # command's and would pass a take that failed.
+        run: |
+          scripts/pin_gglib.sh "$VERSION" > "$RUNNER_TEMP/take.txt"
+          cat "$RUNNER_TEMP/take.txt"
       - name: Open a pull request
         if: steps.pick.outputs.changed == 'true'
         env:
@@ -145,14 +155,24 @@ jobs:
           old_pin=$(git show HEAD:Sources/GGLib/binding.json | jq -r .llama_pin)
           new_pin=$(jq -r .llama_pin Sources/GGLib/binding.json)
           subject="chore(deps): ggchat links gglib $VERSION"
+          # The two lines pin_gglib.sh ends with, each a list of names or
+          # "none"; a take that did not say both is not committed.
+          moved=$(sed -n 's/^pin_gglib: copies moved: //p' "$RUNNER_TEMP/take.txt")
+          kept=$(sed -n 's/^pin_gglib: copies kept ahead: //p' "$RUNNER_TEMP/take.txt")
+          if [ -z "$moved" ] || [ -z "$kept" ]; then
+            echo "::error::pin_gglib.sh did not say which copies of gglib's files moved and which were kept ahead"
+            exit 1
+          fi
           git switch -c "$branch"
-          git add Package.swift Sources/GGLib
+          git add Package.swift Sources/GGLib Tests/GGChatCoreTests/Fixtures scripts/gglib_files.txt
           git -c user.name=mmogr -c user.email=172192206+mmogr@users.noreply.github.com \
             commit --quiet -F - <<EOF
           $subject
 
           gglib $CURRENT -> $VERSION
           llama.cpp $old_pin -> $new_pin
+          Copies of gglib's files moved: $moved
+          Copies kept ahead: $kept
 
           Taken with scripts/pin_gglib.sh $VERSION.
           EOF
@@ -172,10 +192,12 @@ jobs:
 
           - gglib $CURRENT -> $VERSION ([release notes](https://github.com/mmogr/gglib/releases/tag/v$VERSION))
           - llama.cpp $old_pin -> $new_pin
+          - Copies of gglib's files taken at v$VERSION: $moved
+          - Copies kept ahead of v$VERSION, at the gglib commit \`scripts/gglib_files.txt\` names: $kept
 
           ## How it is kept true
 
-          \`scripts/check_gglib_take.sh\` holds \`Sources/GGLib\` and the pinned checksums to the release. If the build fails in \`Sources/GGChatLocal\` (\`Mapping.swift\`, \`GGLibBuild+GGLib.swift\`), gglib's interface changed: answer it on this branch before merging.
+          \`scripts/check_gglib_take.sh\` holds \`Sources/GGLib\`, the pinned checksums and every copy of gglib's files to the release, or a copy ahead of it to its commit. If the build fails in \`Sources/GGChatLocal\` (\`Mapping.swift\`, \`GGLibBuild+GGLib.swift\`), gglib's interface changed; if a test that replays a copy fails, gglib changed what it records: answer either on this branch before merging.
 
           Opened by the Update gglib workflow: $RUN_URL"
           gh pr create --base "$BASE" --head "$branch" --title "$subject" --body "$body" \

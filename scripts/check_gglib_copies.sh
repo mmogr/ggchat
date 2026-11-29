@@ -307,5 +307,15 @@ fresh
 printf '// edited\n' >>"$T/tree/Sources/GGLib/gglib_ffi.swift"
 refuses C6 "$T/tree" check_gglib_take.sh "Sources/GGLib is not GglibFFI-swift-1.0.0.zip as released"
 
+# W1: the Update gglib workflow commits the copies and the list with the
+# Swift and the manifest.
+staged=$(grep -E '^ +git add ' "$ROOT/.github/workflows/update-gglib.yml" || true)
+for wanted in Package.swift Sources/GGLib "$FIXTURES" scripts/gglib_files.txt; do
+    case " $staged " in
+        *" $wanted "*) ;;
+        *) fail "W1: the Update gglib workflow's commit leaves out $wanted: '$staged'" ;;
+    esac
+done
+
 [ $status -eq 0 ] && echo "copies: ok"
 exit $status
