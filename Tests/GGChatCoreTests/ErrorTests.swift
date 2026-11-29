@@ -29,9 +29,9 @@ final class ErrorTests: XCTestCase {
         XCTAssertEqual(ProviderError.whereToLook(forCode: nil), .unknown)
     }
 
-    /// The vocabulary is two published lists, each vendored byte for byte and
-    /// pinned by its digest: modelpipe's `docs/error-codes-v0.json` at v0.6.0,
-    /// and gglib's `docs/error-codes.json`, from the gglib
+    /// The vocabulary is two published lists, each vendored byte for byte:
+    /// modelpipe's `docs/error-codes-v0.json` at v0.6.0, pinned here by its
+    /// digest, and gglib's `docs/error-codes.json`, from the gglib
     /// `scripts/gglib_files.txt` names. The lists say where the vocabulary's
     /// codes come from, not who can write one in the wild:
     /// `invalid_pairing_code` is in modelpipe's list because its edge answers
@@ -41,13 +41,14 @@ final class ErrorTests: XCTestCase {
     /// edge writes the code at `POST /modelpipe/pair`. A list supplies the
     /// vocabulary and nothing else; which side to look at stays decided here,
     /// because `incomplete_request` is written by the serving side and still
-    /// means "your upload stopped". The digest catches an edit by hand. A
-    /// change to modelpipe's list shows only when its copy is refreshed on
-    /// purpose. gglib's is taken again with each gglib release, and
-    /// `scripts/check_gglib_take.sh` holds it to gglib's file as well; a take
-    /// that changes it gives it its new digest here, on the take's branch.
+    /// means "your upload stopped". modelpipe's digest catches an edit by
+    /// hand, and a change to its list shows only when its copy is refreshed
+    /// on purpose. gglib's copy has no digest here: it is taken again with
+    /// each gglib release, and `scripts/check_gglib_take.sh` holds it to
+    /// gglib's file byte for byte.
     func testThePublishedHalfOfTheVocabularyIsModelpipesOwnList() throws {
-        let publishedCodes = try codes(in: "modelpipe-error-codes-v0.json", from: "modelpipe v0.6.0")
+        let publishedCodes = try codes(
+            in: "modelpipe-error-codes-v0.json", digest: Self.modelpipeDigest, from: "modelpipe v0.6.0")
         let published: Set<ProviderError.Code> = [
             .invalidAPIKey, .badRequest, .badGateway, .backendUnreachable, .tunnelUnavailable,
             .incompleteRequest, .invalidPairingCode,
@@ -66,8 +67,11 @@ final class ErrorTests: XCTestCase {
     /// modelpipe's bearer check and gglib's write it, and both stand on the
     /// serving machine.
     func testGglibsHalfOfTheVocabularyIsGglibsOwnList() throws {
-        let modelpipe = try codes(in: "modelpipe-error-codes-v0.json", from: "modelpipe v0.6.0")
-        let gglib = try codes(in: "gglib-error-codes-v0.json", from: "the gglib scripts/gglib_files.txt names")
+        let modelpipe = try codes(
+            in: "modelpipe-error-codes-v0.json", digest: Self.modelpipeDigest, from: "modelpipe v0.6.0")
+        // No digest: scripts/check_gglib_take.sh holds this copy to gglib's file.
+        let gglib = try codes(
+            in: "gglib-error-codes-v0.json", digest: nil, from: "the gglib scripts/gglib_files.txt names")
         let vocabulary = Set(ProviderError.Code.allCases.map(\.rawValue))
         // Codes ggchat matches by string outside the vocabulary, read from
         // the constants themselves: the hub's chats routes, its runs routes
@@ -128,22 +132,25 @@ final class ErrorTests: XCTestCase {
                 + "in notShownHere or notAnsweredYet")
     }
 
-    /// A vendored list's codes, once its digest says it is the copy taken
-    /// from the source named.
+    /// The SHA-256 of modelpipe's list as vendored.
+    private static let modelpipeDigest = "3bac9cebc2a933e2f663272e62d6d2cae296b7471358ca306405ebc1c993f5bc"
+
+    /// A vendored list's codes. Given a digest, the list must hash to it,
+    /// which says it is the copy taken from the source named. With none, as
+    /// for gglib's list, something else holds the copy to its source.
     private func codes(
-        in fixture: String, from source: String, file: StaticString = #filePath, line: UInt = #line
+        in fixture: String, digest pinned: String?, from source: String, file: StaticString = #filePath,
+        line: UInt = #line
     ) throws -> Set<String> {
         let data = try Fixtures.data(fixture)
         #if canImport(CryptoKit)
-            let digests = [
-                "modelpipe-error-codes-v0.json": "3bac9cebc2a933e2f663272e62d6d2cae296b7471358ca306405ebc1c993f5bc",
-                "gglib-error-codes-v0.json": "30f214fe6015f07e10a6c32d95ff264ca19dde4c500d01ea6c7f68a09d4ef447",
-            ]
-            let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-            XCTAssertEqual(
-                digest, digests[fixture],
-                "the vendored list is not the one taken from \(source): take it again from there, not by hand, "
-                    + "and give a list taken on purpose its new digest here", file: file, line: line)
+            if let pinned {
+                let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+                XCTAssertEqual(
+                    digest, pinned,
+                    "the vendored list is not the one taken from \(source): take it again from there, not by hand, "
+                        + "and give a list taken on purpose its new digest here", file: file, line: line)
+            }
         #endif
         struct Published: Decodable {
             struct Entry: Decodable { let code: String }
