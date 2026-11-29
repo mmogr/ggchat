@@ -75,6 +75,15 @@ extension OpenAICompatibleProvider: RunProvider {
         return try decode(RunInfo.self, from: data)
     }
 
+    /// `POST gglib/runs/{id}/wrap-up`, with no body: ends the thinking of
+    /// the step the run is in, and the reply goes on. The sibling of cancel.
+    public func wrapUpRun(id: String) async throws(ProviderError) -> RunInfo {
+        let request = makeRequest(path: "gglib/runs/\(id)/wrap-up", method: "POST", body: nil)
+        let (data, response) = try await perform(request)
+        try checkStatus(response, data: data)
+        return try decode(RunInfo.self, from: data)
+    }
+
     /// Passes on each numbered event above `after` as one frame, and returns
     /// how the stream ended, or nil when the reader was cancelled.
     ///

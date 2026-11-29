@@ -50,6 +50,11 @@ extension OpenAICompatibleProvider {
         try await cancelRun(id: runID)
     }
 
+    /// `POST gglib/runs/{id}/wrap-up`, the run's own press.
+    public func wrapUpTurn(runID: String) async throws(ProviderError) -> RunInfo {
+        try await wrapUpRun(id: runID)
+    }
+
     /// What a refused turn means. Only a lost request may have started the
     /// run; every other failure started nothing.
     static func turnFailure(_ error: ProviderError) -> HubTurnFailure {

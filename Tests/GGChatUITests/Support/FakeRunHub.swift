@@ -39,6 +39,11 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         var putsLost = 0
         /// Answers every cancel with a transport error.
         var cancelFails = false
+        /// Every press of wrap-up, by run, what each is refused with, and
+        /// whether each waits until this is set false again.
+        var wrapUps: [String] = []
+        var wrapUpFailure: ProviderError?
+        var holdsWrapUps = false
         var starts: [(id: String, request: ChatRequest)] = []
         var reads: [(id: String, after: UInt32)] = []
         var cancels: [String] = []
@@ -198,6 +203,18 @@ final class FakeRunHub: RunProvider, DrawingProvider {
         }
         if fails { throw .transport("the hub could not be reached") }
         return info(id, .cancelled, lastSeq: 0)
+    }
+
+    /// Answered with the run's info, as gglib answers a press it sent on and
+    /// one it did not alike.
+    func wrapUpRun(id: String) async throws(ProviderError) -> RunInfo {
+        let failure = with { state in
+            state.wrapUps.append(id)
+            return state.wrapUpFailure
+        }
+        while with({ $0.holdsWrapUps }) { await Task.yield() }
+        if let failure { throw failure }
+        return info(id, .inProgress, lastSeq: 0)
     }
 
     func fetchImage(id: String) async throws(HubChatsFailure) -> Data {

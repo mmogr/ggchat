@@ -52,6 +52,11 @@ public protocol RunProvider: Provider {
     func runEvents(id: String, after: UInt32, frames: RunFrames) -> AsyncStream<RunEvent>
     /// Stops the run `id`. Idempotent.
     func cancelRun(id: String) async throws(ProviderError) -> RunInfo
+    /// Ends the thinking of the step the run `id` is in, and lets the reply
+    /// go on: gglib's press of "Wrap up thinking", the sibling of cancel.
+    /// Answered with the run's info whether or not gglib sent the press on,
+    /// so the answer says nothing of the thinking.
+    func wrapUpRun(id: String) async throws(ProviderError) -> RunInfo
     /// The bytes of an image a tool of a run made, by the id the run named
     /// it with: gglib's `attachments` route.
     func fetchImage(id: String) async throws(HubChatsFailure) -> Data

@@ -230,6 +230,11 @@ final class FakeChatsHub: HubChatsProvider, DrawingProvider {
         return data
     }
 
+    /// The run's press, recorded with this device's own (`runs.wrapUps`).
+    func wrapUpTurn(runID: String) async throws(ProviderError) -> RunInfo {
+        try await runs.wrapUpRun(id: runID)
+    }
+
     func cancelTurn(runID: String) async throws(ProviderError) -> RunInfo {
         with { $0.cancelsAsked += 1 }
         while with({ $0.holdsCancels }) { await Task.yield() }

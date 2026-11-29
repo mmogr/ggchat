@@ -29,6 +29,9 @@ final class RunHub: URLProtocol, @unchecked Sendable {
         /// A whole events body as recorded, sent as it is in place of the
         /// frames, the report and anything beside them.
         var recorded: Data?
+        /// The status and body a press of wrap-up is answered with; nil
+        /// answers 200 with the run's info, `ending`, as gglib answers one.
+        var wrapUp: (status: Int, body: String)?
     }
 
     private static let scripts = Mutex<[String: Script]>([:])
@@ -93,6 +96,9 @@ final class RunHub: URLProtocol, @unchecked Sendable {
             respond(script.put.status, Data(script.put.body.utf8))
         } else if path.hasSuffix("/cancel") {
             respond(200, Data(script.ending.utf8))
+        } else if path.hasSuffix("/wrap-up") {
+            let answer = script.wrapUp ?? (200, script.ending)
+            respond(answer.status, Data(answer.body.utf8), type: "application/json")
         } else if let refusal = script.refusal {
             respond(refusal.status, Data(refusal.body.utf8))
         } else {

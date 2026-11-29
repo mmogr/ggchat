@@ -34,6 +34,9 @@ public protocol HubChatsProvider: Provider {
     func turnEvents(runID: String, after: UInt32) -> AsyncStream<RunEvent>
     /// Stops the reply. Idempotent.
     func cancelTurn(runID: String) async throws(ProviderError) -> RunInfo
+    /// Ends the thinking of the step the reply is in, and lets it go on: the
+    /// run's press of "Wrap up thinking", as for this device's own runs.
+    func wrapUpTurn(runID: String) async throws(ProviderError) -> RunInfo
     /// Sends the hub an image a turn will name, as its bytes, and answers how
     /// the hub names it. The same bytes twice are one image there.
     func uploadImage(_ data: Data, mime: String) async throws(HubTurnFailure) -> ImageRef
