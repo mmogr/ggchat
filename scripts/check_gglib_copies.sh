@@ -34,6 +34,19 @@ IN=1111111111111111111111111111111111111111
 OUT=2222222222222222222222222222222222222222
 FIXTURES=Tests/GGChatCoreTests/Fixtures
 
+# An mv the scripts find first, which fails a move to a path that ends in
+# MV_FAILS, as a full disk or an interrupt would, and is mv otherwise.
+mkdir "$T/shim"
+cat >"$T/shim/mv" <<EOF
+#!/bin/sh
+for to; do :; done
+case "\${MV_FAILS:-}" in
+    ?*) case "\$to" in *"\$MV_FAILS") echo "mv: made to fail moving to \$to" >&2; exit 1 ;; esac ;;
+esac
+exec $(command -v mv) "\$@"
+EOF
+chmod +x "$T/shim/mv"
+
 # Writes <text> to <file>, making its folder.
 put() {
     mkdir -p "$(dirname "$1")"
@@ -143,14 +156,16 @@ PY
 }
 
 # Runs one of the tree's scripts against the made-up gglib, with GH_TOKEN
-# set to TOKEN when TOKEN is set, and with no token otherwise, and with its
-# stderr on a terminal when TERMINAL is set.
+# set to TOKEN when TOKEN is set, and with no token otherwise, with its
+# stderr on a terminal when TERMINAL is set, and with the made-up mv, which
+# fails a move to a path that ends in MV_FAILS when that is set.
 run() {
     local dir=$1 script=$2 token=() terminal=()
     shift 2
     [ -z "$TOKEN" ] || token=("GH_TOKEN=$TOKEN")
     [ -z "$TERMINAL" ] || terminal=(on_terminal)
     ${terminal[@]+"${terminal[@]}"} env -u GH_TOKEN -u GITHUB_TOKEN ${token[@]+"${token[@]}"} \
+        PATH="$T/shim:$PATH" MV_FAILS="$MV_FAILS" \
         GGLIB_RAW_URL="${RAW:-file://$GGLIB/raw}" \
         GGLIB_API_URL="file://$GGLIB/api" \
         GGLIB_RELEASES_URL="file://$GGLIB/releases" \
@@ -189,6 +204,7 @@ fresh() {
     RAW=
     TOKEN=
     TERMINAL=
+    MV_FAILS=
 }
 
 # C1: every copy as the list has it passes the check.
@@ -259,6 +275,23 @@ else
         || fail "terminal: the take run on a terminal wrote the list as:
 $(cat "$T/tree/scripts/gglib_files.txt")"
 fi
+
+# T9: the Swift, the copies and the list go in before Package.swift, so a
+# take whose move of any of them fails leaves Package.swift pinning v1.0.0,
+# and leaves no staging behind.
+for into in Sources/GGLib "$FIXTURES/gglib-pinned.json" scripts/gglib_files.txt; do
+    fresh
+    MV_FAILS=$into
+    if run "$T/tree" pin_gglib.sh 1.1.0; then
+        fail "T9 ($into): the take passed with its move to $into made to fail"
+    elif ! grep -qF "made to fail moving to $T/tree/$into" "$T/err"; then
+        fail "T9 ($into): the take did not stop at its move to $into: $(cat "$T/err")"
+    fi
+    cmp -s "$T/pristine/Package.swift" "$T/tree/Package.swift" \
+        || fail "T9 ($into): Package.swift moved in before $into did"
+    left=$(find "$T/tree" -name '.*')
+    [ -z "$left" ] || fail "S3 ($into): the take left its staging behind: $left"
+done
 
 # T4: a copy's file gone from the release.
 fresh
