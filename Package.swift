@@ -17,9 +17,9 @@ import PackageDescription
 // that does nothing else cannot catch a neighbour, and the script refuses a
 // rewrite that left the file as it was. A checksum of zeros pins nothing: it
 // names a release that has not been published.
-let gglibVersion = "0.39.1"
-let gglibChecksum = "bab9cf59fde7eb39fbabe1efaab31367f7a5117e1576d9587f11ac7df90d55d8"
-let llamaChecksum = "ea5e87d8d595d1c985b832af440a0cdc17f872399da265e5fd05091c993028d6"
+let gglibVersion = "0.40.0"
+let gglibChecksum = "5915c45f88598dc83b3c5fb9147ab33a60a640b530bb59d0ca7ee215ebc10a41"
+let llamaChecksum = "31fb4f6bb5f3625caba2510ff91118151c8e442ff68255df50be321dc51ba1a6"
 
 // Local development: `GGLIB_FFI_LOCAL_XCFRAMEWORK=1` swaps both downloads for
 // the frameworks in `build/`, which `scripts/pin_gglib.sh --local <gglib
