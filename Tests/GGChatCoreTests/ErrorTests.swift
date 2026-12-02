@@ -97,6 +97,11 @@ final class ErrorTests: XCTestCase {
             // stop. Against gglib's own routes the first two mean a gglib of
             // another version, which its model list already says.
             "unknown_route", "method_not_allowed", "no_daemon_to_stop",
+            // gglib's two refusals of a press to end a reply's thinking. A
+            // press that fails shows nothing, not even gglib's sentence: it
+            // is logged by its code and the reply goes on
+            // (`AppModel.wrapUpThinking`), so neither wants a hint.
+            "model_not_running", "cannot_wrap_up",
         ]
         // Codes gglib publishes that nobody here has answered or filed yet:
         // no case, no hint, and no decision that none is wanted. Each reads
