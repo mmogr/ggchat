@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.20.0](https://github.com/mmogr/ggchat/compare/v0.19.2...v0.20.0) (2026-12-02)
+
+
+### What the app now does
+
+* **chat:** a live reply shows what the model is thinking, in one line, and for how long ([#330](https://github.com/mmogr/ggchat/issues/330)) ([3280811](https://github.com/mmogr/ggchat/commit/32808114c34e5d3b4b8faa50070b44b97e5d7acc))
+* **chat:** a live reply's thinking can be wrapped up from the phone, and a wrapped-up reply says so ([#332](https://github.com/mmogr/ggchat/issues/332)) ([4753da7](https://github.com/mmogr/ggchat/commit/4753da7fdcad82872b6020c537defd98c70f5eea))
+* **chat:** a live reply's tool rows say whether each call runs, is done, with how long it took, or failed ([#328](https://github.com/mmogr/ggchat/issues/328)) ([04cadea](https://github.com/mmogr/ggchat/commit/04cadea8c1f67307cd0612f215f2cec5bbd0e3d4))
+* **scripts:** a take of gglib takes its recorded files, and CI holds every copy to gglib ([#333](https://github.com/mmogr/ggchat/issues/333)) ([2f3dc64](https://github.com/mmogr/ggchat/commit/2f3dc64fbe335b276647601a274084a3df53f27c))
+
 ## [0.19.2](https://github.com/mmogr/ggchat/compare/v0.19.1...v0.19.2) (2026-11-23)
 
 
