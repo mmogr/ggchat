@@ -98,6 +98,15 @@ final class ModelListFilterTests: XCTestCase {
         XCTAssertTrue(ModelList.pinsItsTop(height: ModelList.panelHeight(room: 420), accessible: false))
     }
 
+    /// The list is as tall as its top and its rows, to the most its room
+    /// allows, so a long list fills the glass and a short one leaves none
+    /// empty; the most until the rows are laid out.
+    func testTheListIsAsTallAsWhatItHoldsToItsMost() {
+        XCTAssertEqual(ModelList.shownHeight(top: 44, rows: 900, most: 460), 460)
+        XCTAssertEqual(ModelList.shownHeight(top: 0, rows: 120, most: 460), 120)
+        XCTAssertEqual(ModelList.shownHeight(top: 44, rows: nil, most: 460), 460)
+    }
+
     /// At an accessibility text size the list leaves 320 points for the
     /// stacked pills and the taller composer, keeps no chips, and its search
     /// and caption scroll with the rows; so do they below 200 points of

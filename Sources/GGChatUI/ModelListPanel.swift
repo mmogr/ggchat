@@ -16,6 +16,10 @@ struct ModelListPanel: View {
     /// as it was left.
     @AppStorage("ggchat-model-list-filter") private var filter = ""
     @State private var query = ""
+    /// How tall the pinned top and the rows are, once laid out, so the list
+    /// is as tall as what it holds and no taller than its room.
+    @State private var topHeight: CGFloat = 0
+    @State private var rowsHeight: CGFloat?
     let conversation: Conversation
     /// The chat's height between its top bar and the keyboard; see
     /// `ModelList.panelHeight(room:)`.
@@ -31,7 +35,10 @@ struct ModelListPanel: View {
         let height = ModelList.panelHeight(room: room, accessible: accessible)
         let pinned = ModelList.pinsItsTop(height: height, accessible: accessible)
         VStack(alignment: .leading, spacing: 0) {
-            if pinned { top(list, canMove: canMove, chips: true) }
+            if pinned {
+                VStack(alignment: .leading, spacing: 0) { top(list, canMove: canMove, chips: true) }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if !pinned { top(list, canMove: canMove, chips: false) }
@@ -45,13 +52,16 @@ struct ModelListPanel: View {
                     }
                 }
                 .padding(.bottom, 6)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
             }
-            // About six two-line rows under two headings; see
-            // `ModelList.searchThreshold`.
-            .frame(maxHeight: ModelList.scrollHeight)
             .scrollBounceBehavior(.basedOnSize)
         }
-        .frame(maxHeight: height, alignment: .top)
+        // A set height, not a most: a frame with only a most takes all it
+        // is offered, and the rows, held to less, left the glass empty
+        // under them.
+        .frame(
+            height: ModelList.shownHeight(top: pinned ? topHeight : 0, rows: rowsHeight, most: height),
+            alignment: .top)
         .clipped()
         .onAppear { model.relistModels() }
     }
