@@ -64,15 +64,11 @@ nonisolated public struct ModelListSection: Identifiable, Equatable, Sendable {
 /// offered. Pure, so the filtering and searching are tested without a view.
 nonisolated public struct ModelList: Equatable, Sendable {
     /// More models than this, across every provider, and the list offers a
-    /// search. The composer's list scrolls within 340 points, about six of
-    /// its two-line rows under two provider headings, so past eight it
-    /// scrolls even on one provider, and finding a model by eye stops being
-    /// quicker than typing a few letters of it.
+    /// search. The composer's list is 460 points at most, about eight of
+    /// its two-line rows under a provider heading, so past eight it scrolls
+    /// even on one provider, and finding a model by eye stops being quicker
+    /// than typing a few letters of it.
     public static let searchThreshold = 8
-
-    /// The most the list's rows scroll within: about six two-line rows
-    /// under two headings, under the search and the chips.
-    public static let scrollHeight: CGFloat = 340
 
     /// The most of the chat the whole open list takes, search, chips and
     /// rows: 460 points at most, so a tall window still shows the chat; no
