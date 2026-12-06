@@ -16,10 +16,6 @@ struct ModelListPanel: View {
     /// as it was left.
     @AppStorage("ggchat-model-list-filter") private var filter = ""
     @State private var query = ""
-    /// How tall the pinned top and the rows are, once laid out, so the list
-    /// is as tall as what it holds and no taller than its room.
-    @State private var topHeight: CGFloat = 0
-    @State private var rowsHeight: CGFloat?
     let conversation: Conversation
     /// The chat's height between its top bar and the keyboard; see
     /// `ModelList.panelHeight(room:)`.
@@ -34,36 +30,35 @@ struct ModelListPanel: View {
         let accessible = typeSize.isAccessibilitySize
         let height = ModelList.panelHeight(room: room, accessible: accessible)
         let pinned = ModelList.pinsItsTop(height: height, accessible: accessible)
-        VStack(alignment: .leading, spacing: 0) {
-            if pinned {
-                VStack(alignment: .leading, spacing: 0) { top(list, canMove: canMove, chips: true) }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
+        // A frame with only a most takes all it is offered, and the rows,
+        // held to less, left the glass empty under them; this is as tall as
+        // what it holds, to that most.
+        HeldToWhatItHolds(most: height) {
+            VStack(alignment: .leading, spacing: 0) {
+                if pinned { top(list, canMove: canMove, chips: true) }
+                rows(list, canMove: canMove, pinned: pinned)
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if !pinned { top(list, canMove: canMove, chips: false) }
-                    if list.foundNothing {
-                        Text("No models match \u{201C}\(list.query)\u{201D}.")
-                            .foregroundStyle(.secondary)
-                            .padding(12)
-                    }
-                    ForEach(list.sections) { section in
-                        sectionView(section, canMove: canMove)
-                    }
-                }
-                .padding(.bottom, 6)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
-            }
-            .scrollBounceBehavior(.basedOnSize)
         }
-        // A set height, not a most: a frame with only a most takes all it
-        // is offered, and the rows, held to less, left the glass empty
-        // under them.
-        .frame(
-            height: ModelList.shownHeight(top: pinned ? topHeight : 0, rows: rowsHeight, most: height),
-            alignment: .top)
         .clipped()
         .onAppear { model.relistModels() }
+    }
+
+    private func rows(_ list: ModelList, canMove: Bool, pinned: Bool) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if !pinned { top(list, canMove: canMove, chips: false) }
+                if list.foundNothing {
+                    Text("No models match \u{201C}\(list.query)\u{201D}.")
+                        .foregroundStyle(.secondary)
+                        .padding(12)
+                }
+                ForEach(list.sections) { section in
+                    sectionView(section, canMove: canMove)
+                }
+            }
+            .padding(.bottom, 6)
+        }
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     /// The search, the chips and the caption, above the rows or scrolling
@@ -179,6 +174,27 @@ struct ModelListPanel: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
         }
+    }
+}
+
+/// As tall as what it holds would be with all the height it wanted, a
+/// scroll view's rows among it, and no taller than `most` or than it is
+/// offered. Worked out from the views' own sizes in one pass: a height read
+/// back from the laid-out rows and set as state pushed the composer off
+/// the screen with the list open, and failed its walks (#278, #341).
+private struct HeldToWhatItHolds: Layout {
+    let most: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let held = subviews.first else { return .zero }
+        let wanted = held.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)).height
+        let height = min(wanted, most, proposal.height ?? most)
+        let width = held.sizeThatFits(ProposedViewSize(width: proposal.width, height: height)).width
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

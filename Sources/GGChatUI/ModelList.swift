@@ -65,18 +65,10 @@ nonisolated public struct ModelListSection: Identifiable, Equatable, Sendable {
 nonisolated public struct ModelList: Equatable, Sendable {
     /// More models than this, across every provider, and the list offers a
     /// search. The composer's list is 460 points at most, about eight of
-    /// its two-line rows under a search and a provider heading, so past eight it
-    /// scrolls even on one provider, and finding a model by eye stops being
-    /// quicker than typing a few letters of it.
+    /// its two-line rows under a provider heading, so past eight it scrolls
+    /// even on one provider, and finding a model by eye stops being quicker
+    /// than typing a few letters of it.
     public static let searchThreshold = 8
-
-    /// How tall the open list is: its pinned top and its rows, and no more
-    /// than `most`, where the rows scroll in what the top leaves. `most`
-    /// until the rows have been laid out.
-    public static func shownHeight(top: CGFloat, rows: CGFloat?, most: CGFloat) -> CGFloat {
-        guard let rows else { return most }
-        return min(most, top + rows)
-    }
 
     /// The most of the chat the whole open list takes, search, chips and
     /// rows: 460 points at most, so a tall window still shows the chat; no
