@@ -1,13 +1,13 @@
 {
-  "originHash" : "9f0759eab9841ef5cc3509ce5d9b5270f0bb60db0726c018a1fb55c018451336",
+  "originHash" : "b979c59dce97a73cc35fbc57684d3c06f9bf8964ca91b5a394f8465d298001cc",
   "pins" : [
     {
       "identity" : "modelpipe-ffi",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mmogr/modelpipe-ffi.git",
       "state" : {
-        "revision" : "b317d862a5d487ba5c27baf57e196942bfd47041",
-        "version" : "0.4.6"
+        "revision" : "39dbf3d5750d908fae6f7149a0ea54e3b3f244bb",
+        "version" : "0.4.7"
       }
     },
     {
