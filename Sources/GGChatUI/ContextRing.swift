@@ -34,8 +34,8 @@ struct ContextRing: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        // Its own width whatever the row holds: a long model name beside it
-        // is the one that gives way.
+        // Its own width whatever the row holds. Which of its neighbours
+        // gives way is the row's to say (`PillRow`).
         .fixedSize()
         .accessibilityLabel("Context")
         .accessibilityValue(reading.spokenValue(in: locale))

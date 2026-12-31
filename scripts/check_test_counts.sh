@@ -1124,8 +1124,14 @@ markers=$({ cat "$ROOT/README.md" "$ROOT/docs/what-is-true-today.md" "$ROOT/docs
 # that stops being read, is not carried past a step that only called tools,
 # outlives a question, or is drawn nowhere fails nothing else: the chat still
 # reads and its rows still draw. These six are the whole of that guard.
-floor "package test cases" "$(test_cases "$ROOT/Tests")" 1262
+#
+# 2026-12-31: 1262 -> 1268 and 1169 -> 1175 for the row the pills share. A
+# status pill broken over two lines, cut short while the model name beside
+# it has room to give, or pushed past the row's width fails nothing else:
+# the pill still says its words and a press still lands. These six are the
+# whole of that guard.
+floor "package test cases" "$(test_cases "$ROOT/Tests")" 1268
 floor "XCUITest cases" "$(test_cases "$ROOT/App/ggchatUITests")" 46
-floor "README test markers" "${markers:-0}" 1169
+floor "README test markers" "${markers:-0}" 1175
 
 exit $status

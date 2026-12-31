@@ -8,7 +8,6 @@ import SwiftUI
 struct Composer: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
     @Namespace private var glass
@@ -68,30 +67,21 @@ struct Composer: View {
         withAnimation(reduceMotion ? nil : .snappy) { pickingModel = false }
     }
 
-    /// Side by side when they fit, stacked at accessibility sizes, with the
-    /// context ring at the trailing end once a reply has left a reading. The
-    /// ring is plain drawing, not glass. The row is aligned on its bottom
-    /// edge, so the ring stays where it is while the model pill grows upward
-    /// into its list. On a phone the open list takes the status pill's room
-    /// on that row, so it is wide enough to read; its sections say how each
-    /// provider is. A wider window keeps the pill.
-    @ViewBuilder
+    /// The two pills, with the context ring at the trailing end once a reply
+    /// has left a reading. How the three share the row, and when they stack,
+    /// is `PillRow`'s to say. The ring is plain drawing, not glass. On a
+    /// phone the open list takes the status pill's room on that row, so it
+    /// is wide enough to read; its sections say how each provider is. A
+    /// wider window keeps the pill.
     private var pills: some View {
         let status = model.sessionStatus(for: conversation)
         let reading = model.contextReading(for: conversation)
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                modelPill
-                if let status { statusPill(status) }
-                if let reading { ContextRing(reading: reading) }
-            }
-        } else {
-            HStack(alignment: .bottom, spacing: 8) {
-                modelPill
-                if let status, !listTakesTheRow { statusPill(status) }
-                Spacer(minLength: 0)
-                if let reading { ContextRing(reading: reading) }
-            }
+        return PillRow(listTakesTheRow: listTakesTheRow) {
+            modelPill
+        } status: {
+            if let status { statusPill(status) }
+        } ring: {
+            if let reading { ContextRing(reading: reading) }
         }
     }
 
@@ -126,12 +116,7 @@ struct Composer: View {
                 #endif
                 withAnimation(reduceMotion ? nil : .snappy) { pickingModel.toggle() }
             } label: {
-                Label(modelLabel, systemImage: "cpu")
-                    .labelStyle(.titleAndIcon)
-                    .font(.callout)
-                    .lineLimit(1)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
+                PillLabel(words: modelLabel, symbol: "cpu")
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Model, \(modelLabel)")
@@ -174,12 +159,9 @@ struct Composer: View {
             guard offered else { return }
             model.press(status, in: conversation)
         } label: {
-            Label(status.words, systemImage: status.symbol)
-                .font(.callout)
+            PillLabel(words: status.words, symbol: status.symbol, wrapsWhenStacked: true)
                 .monospacedDigit()
                 .symbolEffect(.variableColor.iterative, isActive: status.isUnderWay && !reduceMotion)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
         }
         .buttonStyle(.plain)
         .foregroundStyle(status.asksToBePressed ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))

@@ -2420,7 +2420,28 @@ Each claim names the test, or the gate, that keeps it true.
   <!-- gate: scripts/check_glass_sites.sh -->
   <!-- gate: scripts/check_no_hand_drawn_glass.sh -->
 - Symbol effects and the streaming animation switch off under Reduce
-  Motion, and the pills stack at accessibility type sizes.
+  Motion.
+- The row over the message field holds the model pill, the status pill
+  and the context ring, and one view, `PillRow`, says how they share it.
+  Side by side, the status pill and the ring keep their own width and the
+  model name is the one cut short; the status pill is cut, on its one
+  line, only once the model pill is as narrow as it goes, and is never
+  broken over two. With room to spare each of the three is its own width.
+  At an accessibility type size the three stack: the status pill's words
+  wrap inside the row, and the model pill stays on one line. A pill that
+  is not there leaves no gap, and where the open model list takes the row
+  it has it without the status pill. The composer is as tall while its
+  pipe connects, beside a long model name and the ring, as with room to
+  spare. All of it is read from the views laid out on a Mac, where text
+  is smaller than an iPhone's and does not grow with the type size, so
+  every width is the views' own and none is a number of points; no test
+  lays the row out on an iPhone.
+  <!-- test: PillRowTests.testTheModelNameGivesWayAndTheStatusPillKeepsItsWidth -->
+  <!-- test: PillRowTests.testWithRoomToSpareEveryPillHasItsOwnWidth -->
+  <!-- test: PillRowTests.testTooNarrowARowCutsTheStatusPillOnItsOneLine -->
+  <!-- test: PillRowTests.testStackedTheStatusPillWrapsInsideTheRowAndTheModelPillStaysOnOneLine -->
+  <!-- test: PillRowTests.testAPillThatIsNotThereLeavesNoGap -->
+  <!-- test: ComposerPillsTests.testTheComposerIsNoTallerWhileItsPipeConnects -->
 - With `GGCHAT_LIVE_BASE_URL` set, the app model adds that server by URL,
   lists its models, streams a complete reply and reads whether its list
   offers the status pane.
