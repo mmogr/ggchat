@@ -15,7 +15,9 @@
 #      llama.cpp's, which is there for GglibFFI to load.
 #   4. The app target holds one Swift file, `ggchatApp.swift`. Everything
 #      else lives in the package.
-#   5. Core tests do not import SwiftUI either.
+#   5. The tests of those three import no UI framework either. GGChatUI's
+#      tests may: some lay a view out to read the sizes its parts came to,
+#      which takes the frameworks GGChatUI itself is written in.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -80,8 +82,18 @@ if [ -d "$ROOT/App/ggchat" ]; then
     [ -z "$extra" ] || fail "the app target holds Swift beyond ggchatApp.swift:"$'\n'"$extra"
 fi
 
-hits=$(scan -rnE '^\s*import (SwiftUI|UIKit|AppKit)\b' "$ROOT/Tests")
-[ -z "$hits" ] || fail "Core tests import a UI framework:"$'\n'"$hits"
+# Rule 5, for the tests of the targets rule 1 names. This read all of Tests,
+# which was Core's tests alone when it was written and has since come to hold
+# GGChatUI's, and a rule about the targets below the seams is not one about
+# them. A missing folder fails, so a renamed test target is not passed over.
+for module in GGChatCore GGChatPipe GGChatLocal; do
+    if [ ! -d "$ROOT/Tests/${module}Tests" ]; then
+        fail "Tests/${module}Tests is missing, so its imports were not read"
+        continue
+    fi
+    hits=$(scan -rnE '^\s*import (SwiftUI|UIKit|AppKit)\b' "$ROOT/Tests/${module}Tests")
+    [ -z "$hits" ] || fail "${module}Tests import a UI framework:"$'\n'"$hits"
+done
 
 [ $status -eq 0 ] && echo "boundaries: ok"
 exit $status
