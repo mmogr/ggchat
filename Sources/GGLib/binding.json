@@ -1,5 +1,5 @@
 {
-  "gglib_version": "0.41.3",
+  "gglib_version": "0.44.1",
   "uniffi_version": "0.32.2",
-  "llama_pin": "b12977"
+  "llama_pin": "b13642"
 }
