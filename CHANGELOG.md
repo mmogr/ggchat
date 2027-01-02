@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.1](https://github.com/mmogr/ggchat/compare/v0.20.0...v0.20.1) (2027-01-02)
+
+
+### What the app stopped getting wrong
+
+* **chat:** the status pill stays on one line and the model name gives way ([#344](https://github.com/mmogr/ggchat/issues/344)) ([384e3a6](https://github.com/mmogr/ggchat/commit/384e3a679c4bb46b1dcae2d52589aea2db601bdc))
+
 ## [0.20.0](https://github.com/mmogr/ggchat/compare/v0.19.2...v0.20.0) (2026-12-07)
 
 
