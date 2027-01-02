@@ -943,8 +943,9 @@ public protocol LibraryProtocol: AnyObject, Sendable {
      *
      * # Errors
      *
-     * The Hub's, when it refuses the repository or quantization, and the
-     * download manager's, when it cannot queue it.
+     * The download manager's: [`GglibError::NotFound`] for a repository or
+     * quantization the Hub does not have, the Hub's own refusal of one
+     * that wants a token, and why it could not queue it otherwise.
      */
     func download(repo: String, quantization: String) async throws  -> DownloadWatch
     
@@ -1107,8 +1108,9 @@ open class Library: LibraryProtocol, @unchecked Sendable {
      *
      * # Errors
      *
-     * The Hub's, when it refuses the repository or quantization, and the
-     * download manager's, when it cannot queue it.
+     * The download manager's: [`GglibError::NotFound`] for a repository or
+     * quantization the Hub does not have, the Hub's own refusal of one
+     * that wants a token, and why it could not queue it otherwise.
      */
 open func download(repo: String, quantization: String)async throws  -> DownloadWatch  {
     return
@@ -1967,10 +1969,8 @@ public struct InstalledModel: Equatable, Hashable {
     /**
      * The label its download asked the Hub for, as the repository's
      * variant list calls it (`UD-Q4_K_XL`, or a one-file repository's
-     * whole file name), when it came from one. An offer of [`Self::repo`]
-     * is this model when its label is this. `None` too for a download
-     * added before gglib kept labels: an app matching the Hub's offers
-     * then falls back to [`Self::quantization`], the header's type.
+     * whole file name), when it came from one: every download has one. An
+     * offer of [`Self::repo`] is this model when its label is this.
      */
     public var variantLabel: String?
     /**
@@ -2021,10 +2021,8 @@ public struct InstalledModel: Equatable, Hashable {
         /**
          * The label its download asked the Hub for, as the repository's
          * variant list calls it (`UD-Q4_K_XL`, or a one-file repository's
-         * whole file name), when it came from one. An offer of [`Self::repo`]
-         * is this model when its label is this. `None` too for a download
-         * added before gglib kept labels: an app matching the Hub's offers
-         * then falls back to [`Self::quantization`], the header's type.
+         * whole file name), when it came from one: every download has one. An
+         * offer of [`Self::repo`] is this model when its label is this.
          */variantLabel: String?, 
         /**
          * The Hugging Face repository it was downloaded from
@@ -3649,7 +3647,9 @@ public func buildInfo() -> BuildInfo  {
  *
  * With `None` it asks with the `HF_TOKEN` the process started with, which
  * an app on a phone has none of, so there it asks as nobody. Each folder is
- * made if it is missing.
+ * made if it is missing. A database an older gglib made is renamed with
+ * `.old` after its name, its `-wal` and `-shm` with it, and a new library is
+ * made in its place; the models folder is not touched.
  *
  * # Errors
  *
@@ -3689,7 +3689,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_gglib_ffi_checksum_func_build_info() != 38321) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_gglib_ffi_checksum_func_open_library() != 55536) {
+    if (uniffi_gglib_ffi_checksum_func_open_library() != 1500) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_gglib_ffi_checksum_method_downloadwatch_cancel() != 62065) {
@@ -3701,7 +3701,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_gglib_ffi_checksum_method_enginewatch_next() != 14286) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_gglib_ffi_checksum_method_library_download() != 4777) {
+    if (uniffi_gglib_ffi_checksum_method_library_download() != 39057) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_gglib_ffi_checksum_method_library_installed() != 1005) {
